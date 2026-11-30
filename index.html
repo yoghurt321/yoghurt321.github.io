@@ -6,15 +6,18 @@
   <title>Yoghurt321 · 折腾笔记</title>
   <meta name="description" content="Yoghurt321 的计算机科学笔记：Linux、网络、安全、脚本、Docker 与开发工具。">
   <meta name="author" content="Yoghurt321">
-  <meta name="theme-color" content="#07080c" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f9ff" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
   <link rel="stylesheet" href="static/css/blog.css">
   <script>
     try {
-      const saved = localStorage.getItem('theme');
-      document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      const saved = localStorage.getItem('theme-m3');
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (prefersLight ? 'light' : 'dark');
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
@@ -36,12 +39,17 @@
 
       <nav class="nav-links" aria-label="主导航">
         <a href="#/" data-goto="top">首页</a>
+        <a href="#/" data-goto="directory">目录</a>
         <a href="#/" data-goto="notes">文章</a>
         <a href="#/" data-goto="topics">主题</a>
         <a href="#/" data-goto="about">关于</a>
       </nav>
 
       <div class="nav-actions">
+        <a class="icon-btn mobile-dir" href="#/" data-goto="directory" aria-label="目录">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="5" cy="6" r="1"></circle><circle cx="5" cy="12" r="1"></circle><circle cx="5" cy="18" r="1"></circle></svg>
+          <span class="mobile-dir-label">目录</span>
+        </a>
         <button class="icon-btn search-trigger" id="searchBtn" type="button" aria-label="搜索笔记">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <span class="search-label">搜索</span>
@@ -109,6 +117,18 @@ coding  docker    android
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="section directory" id="directory">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">DIRECTORY</p>
+            <h2 class="section-title">目录</h2>
+            <p class="section-note dir-note">按主要主题归档，每篇笔记只进一个大类。点一下查看对应笔记。</p>
+          </div>
+          <button class="btn btn-ghost" type="button" id="dirReset" hidden>查看全部</button>
+        </div>
+        <div class="dir-grid" id="dirGrid" aria-label="笔记大类"></div>
       </section>
 
       <section class="section" id="notes">
