@@ -189,26 +189,53 @@
     if (dom.dirTotalCats) dom.dirTotalCats.textContent = state.categories.length;
     if (dom.dirTotalNotes) dom.dirTotalNotes.textContent = state.articles.length;
     dom.dirSections.innerHTML = state.categories.map((category, index) => {
-      const links = category.items.map((article) => `
-        <a class="dir-link" href="${postHash(article.path)}">
+      const links = category.items.map((article, itemIndex) => `
+        <a class="dir-link" href="${postHash(article.path)}" style="--i:${Math.min(itemIndex, 10)}">
           <span class="dir-link-main">
             <strong>${esc(article.title)}</strong>
           </span>
           <span class="dir-link-meta">${fmtDate(article.date)} · ${article.minutes} min</span>
           <span class="dir-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
         </a>`).join('');
-      return `<section class="dir-section" aria-labelledby="dir-heading-${index}">
-        <header class="dir-section-head">
-          <span class="dir-code">${esc(category.code)}</span>
-          <div class="dir-section-title">
-            <h2 id="dir-heading-${index}">${esc(category.name)}</h2>
-            <p>article/${esc(category.key)} · ${category.items.length} 篇笔记</p>
+      return `<section class="dir-section">
+        <h2 class="dir-heading">
+          <button class="dir-toggle" type="button" aria-expanded="false" aria-controls="dir-body-${index}">
+            <span class="dir-code">${esc(category.code)}</span>
+            <span class="dir-heading-text">
+              <span class="dir-name">${esc(category.name)}</span>
+              <span class="dir-path">article/${esc(category.key)}</span>
+            </span>
+            <span class="dir-count">${category.items.length} 篇</span>
+            <span class="dir-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></span>
+          </button>
+        </h2>
+        <div class="dir-section-body" id="dir-body-${index}" inert>
+          <div class="dir-section-inner">
+            <div class="dir-links">${links}</div>
           </div>
-        </header>
-        <div class="dir-links">${links}</div>
+        </div>
       </section>`;
     }).join('');
   }
+
+  function setDirectorySection(section, open) {
+    const toggle = section.querySelector('.dir-toggle');
+    const body = document.getElementById(toggle.getAttribute('aria-controls'));
+    section.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (body) body.inert = !open;
+  }
+
+  dom.dirSections?.addEventListener('click', (e) => {
+    const toggle = e.target.closest('.dir-toggle');
+    if (!toggle) return;
+    const section = toggle.closest('.dir-section');
+    const open = !section.classList.contains('open');
+    if (open) {
+      $$('.dir-section.open', dom.dirSections).forEach((other) => setDirectorySection(other, false));
+    }
+    setDirectorySection(section, open);
+  });
 
   function updateBackLinks() {
     const toDirectory = state.postOrigin === 'directory';

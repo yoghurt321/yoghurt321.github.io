@@ -620,19 +620,23 @@ ul, ol { padding: 0; }
 .dir-intro strong { color: var(--md-on-surface); font-weight: 600; }
 .dir-sections { display: flex; flex-direction: column; gap: 20px; }
 .dir-section {
-  padding: 22px;
+  overflow: hidden;
   border-radius: var(--shape-lg);
   border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-low);
 }
-.dir-section-head {
+.dir-heading { margin: 0; font: inherit; }
+.dir-toggle {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-bottom: 16px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--md-outline-variant);
+  gap: 14px;
+  width: 100%;
+  padding: 18px 20px;
+  text-align: left;
+  border-radius: inherit;
+  transition: background 0.15s ease;
 }
+.dir-toggle:hover { background: var(--md-surface-container); }
 .dir-code {
   flex: none;
   display: grid;
@@ -646,17 +650,46 @@ ul, ol { padding: 0; }
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.dir-section-title { min-width: 0; }
-.dir-section-title h2 { font-size: 1.22rem; font-weight: 600; letter-spacing: -0.01em; }
-.dir-section-title p {
-  margin-top: 3px;
+.dir-heading-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.dir-name { font-size: 1.18rem; font-weight: 600; letter-spacing: -0.01em; }
+.dir-path {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--md-outline);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.dir-count {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: var(--shape-full);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  white-space: nowrap;
+}
+.dir-chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  color: var(--md-outline);
+  transition: transform 0.25s var(--ease), color 0.2s ease, background 0.2s ease;
+}
+.dir-chevron svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dir-toggle:hover .dir-chevron { background: var(--md-surface-container-high); }
+.dir-section.open .dir-chevron { transform: rotate(180deg); color: var(--md-primary); }
+.dir-section-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s var(--ease);
+}
+.dir-section.open .dir-section-body { grid-template-rows: 1fr; }
+.dir-section-inner { min-height: 0; overflow: hidden; }
+.dir-section-inner > .dir-links { border-top: 1px solid var(--md-outline-variant); padding: 12px 20px 18px; }
 .dir-links { column-count: 2; column-gap: 14px; }
 .dir-link {
   display: flex;
@@ -667,7 +700,17 @@ ul, ol { padding: 0; }
   margin-bottom: 4px;
   border-radius: var(--shape-sm);
   break-inside: avoid;
+  opacity: 0;
+  transform: translateY(8px);
   transition: background 0.15s ease;
+}
+.dir-section.open .dir-link {
+  animation: dir-item-in 0.24s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+@keyframes dir-item-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 .dir-link:hover { background: var(--md-surface-container-high); }
 .dir-link-main { min-width: 0; }
@@ -1370,8 +1413,11 @@ kbd {
   .terminal pre { font-size: 0.64rem; }
   .section { padding-left: 18px; padding-right: 18px; }
   .directory-view { padding: 88px 18px 30px; }
-  .dir-section { padding: 16px; }
+  .dir-toggle { padding: 14px 16px; gap: 12px; }
   .dir-code { width: 42px; height: 42px; border-radius: var(--shape-sm); font-size: 0.66rem; }
+  .dir-name { font-size: 1.05rem; }
+  .dir-count { padding: 3px 8px; font-size: 0.62rem; }
+  .dir-section-inner > .dir-links { padding: 10px 16px 14px; }
   .dir-link-meta { display: none; }
   .article-grid { grid-template-columns: 1fr; gap: 16px; }
   .topic-grid { grid-template-columns: 1fr; }
@@ -1399,6 +1445,7 @@ body:has(dialog[open]) { overflow: hidden; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+  .dir-section.open .dir-link { animation-delay: 0s !important; }
 }
 
 @media print {
