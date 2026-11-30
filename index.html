@@ -39,14 +39,14 @@
 
       <nav class="nav-links" aria-label="主导航">
         <a href="#/" data-goto="top">首页</a>
-        <a href="#/" data-goto="directory">目录</a>
+        <a href="#/dir" data-route="directory">目录</a>
         <a href="#/" data-goto="notes">文章</a>
         <a href="#/" data-goto="topics">主题</a>
         <a href="#/" data-goto="about">关于</a>
       </nav>
 
       <div class="nav-actions">
-        <a class="icon-btn mobile-dir" href="#/" data-goto="directory" aria-label="目录">
+        <a class="icon-btn mobile-dir" href="#/dir" data-route="directory" aria-label="目录">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="5" cy="6" r="1"></circle><circle cx="5" cy="12" r="1"></circle><circle cx="5" cy="18" r="1"></circle></svg>
           <span class="mobile-dir-label">目录</span>
         </a>
@@ -119,18 +119,6 @@ coding  docker    android
         </div>
       </section>
 
-      <section class="section directory" id="directory">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">DIRECTORY</p>
-            <h2 class="section-title">目录</h2>
-            <p class="section-note dir-note">按主要主题归档，每篇笔记只进一个大类。点一下查看对应笔记。</p>
-          </div>
-          <button class="btn btn-ghost" type="button" id="dirReset" hidden>查看全部</button>
-        </div>
-        <div class="dir-grid" id="dirGrid" aria-label="笔记大类"></div>
-      </section>
-
       <section class="section" id="notes">
         <div class="section-head">
           <div>
@@ -200,13 +188,33 @@ coding  docker    android
       </footer>
     </section>
 
+    <!-- ================= DIRECTORY ================= -->
+    <section class="view directory-view" id="view-directory" hidden>
+      <div class="directory-page">
+        <header class="directory-head">
+          <a class="back-link" href="#/" data-goto="top">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+            返回首页
+          </a>
+          <p class="section-kicker">DIRECTORY</p>
+          <h1 class="dir-title">目录</h1>
+          <p class="dir-intro">按 <code>article/</code> 下的大类归档，共 <strong id="dirTotalCats">—</strong> 个分类、<strong id="dirTotalNotes">—</strong> 篇笔记。</p>
+        </header>
+        <div class="dir-sections" id="dirSections"></div>
+        <a class="back-link bottom" href="#/" data-goto="top">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+          返回首页
+        </a>
+      </div>
+    </section>
+
     <!-- ================= POST ================= -->
     <section class="view post-view" id="view-post" hidden>
       <div class="post-shell">
         <aside class="post-aside" aria-label="文章目录">
-          <a class="back-link" href="#/" data-home>
+          <a class="back-link" href="#/" data-back>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
-            返回笔记
+            <span class="back-label">返回笔记</span>
           </a>
           <nav class="toc" id="toc">
             <p class="toc-title">目录</p>
@@ -235,9 +243,9 @@ coding  docker    android
           <div class="prose" id="postContent"></div>
 
           <nav class="post-switcher" id="postSwitcher" aria-label="上一篇 / 下一篇"></nav>
-          <a class="back-link bottom" href="#/" data-home>
+          <a class="back-link bottom" href="#/" data-back>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
-            返回全部笔记
+            <span class="back-label">返回全部笔记</span>
           </a>
         </article>
       </div>

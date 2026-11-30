@@ -14,11 +14,12 @@
     categories: [],
     filtered: [],
     activeTag: '全部',
-    activeCategory: 'all',
     query: '',
     view: 'home',
     postPath: null,
+    postOrigin: 'home',
     homeScroll: 0,
+    directoryScroll: 0,
     pendingScroll: null,
     postToken: 0,
     tocButtons: [],
@@ -36,9 +37,11 @@
     filters: $('#tagFilters'),
     filterInput: $('#filterInput'),
     topicGrid: $('#topicGrid'),
-    dirGrid: $('#dirGrid'),
-    dirReset: $('#dirReset'),
     home: $('#view-home'),
+    directory: $('#view-directory'),
+    dirSections: $('#dirSections'),
+    dirTotalCats: $('#dirTotalCats'),
+    dirTotalNotes: $('#dirTotalNotes'),
     post: $('#view-post'),
     postTitle: $('#postTitle'),
     postCat: $('#postCat'),
@@ -80,16 +83,6 @@
     '系统': ['rgba(128,213,217,.12)', 'rgba(155,203,255,.08)'],
     '笔记': ['rgba(183,201,217,.1)', 'rgba(155,203,255,.06)'],
   };
-
-  // Homepage directory: only broad groups, not every fine-grained tag.
-  const DIRECTORY_GROUPS = [
-    { key: 'system', name: '系统', code: 'SYS', tags: ['系统', 'Linux', 'Windows'], desc: 'Linux · Windows · 内核与进程' },
-    { key: 'network', name: '网络', code: 'NET', tags: ['网络'], desc: '协议 · DNS · 端口与代理' },
-    { key: 'security', name: '安全', code: 'SEC', tags: ['安全'], desc: '加密 · OpenSSL · POC' },
-    { key: 'dev', name: '开发与脚本', code: 'DEV', tags: ['开发', '脚本'], desc: 'Git · 编译 · Shell 与脚本' },
-    { key: 'android', name: 'Android', code: 'ADB', tags: ['Android'], desc: 'ADB · 模拟器 · 云真机' },
-    { key: 'container', name: '容器', code: 'OCI', tags: ['Docker'], desc: 'Docker · Compose · 镜像' },
-  ];
 
   const esc = (str = '') => String(str)
     .replace(/&/g, '&amp;')
@@ -141,7 +134,7 @@
       const data = await res.json();
       state.articles = Array.isArray(data.articles) ? data.articles : [];
       state.categories = buildCategories();
-      renderDirectory();
+      renderDirectoryPage();
       initHome();
       renderTopics();
       route();
@@ -171,78 +164,61 @@
   }
 
   /* ---------------- directory ---------------- */
-  function categoryKey(article) {
-    for (const tag of article.tags || []) {
-      const group = DIRECTORY_GROUPS.find((item) => item.tags.includes(tag));
-      if (group) return group.key;
-    }
-    return 'other';
-  }
-
   function buildCategories() {
-    return DIRECTORY_GROUPS.map((group) => {
-      const count = state.articles.filter((article) => categoryKey(article) === group.key).length;
-      return { ...group, count };
-    }).filter((group) => group.count > 0);
-  }
-
-  function updateDirectoryUI() {
-    if (!dom.dirGrid) return;
-    $$('.dir-item', dom.dirGrid).forEach((item) => {
-      const active = item.dataset.category === state.activeCategory;
-      item.classList.toggle('active', active);
-      item.setAttribute('aria-pressed', String(active));
+    const groups = new Map();
+    state.articles.forEach((article) => {
+      const key = article.category || '未分类';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(article);
     });
-    if (dom.dirReset) dom.dirReset.hidden = state.activeCategory === 'all';
-
-    if (!dom.filters) return;
-    let chip = dom.filters.querySelector('.dir-chip');
-    if (state.activeCategory === 'all') {
-      if (chip) {
-        chip.hidden = true;
-        chip.classList.remove('active');
-        chip.setAttribute('aria-pressed', 'false');
-      }
-      return;
-    }
-    const group = state.categories.find((item) => item.key === state.activeCategory);
-    if (!group) return;
-    if (!chip) {
-      chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip-btn dir-chip active';
-      chip.setAttribute('aria-label', '清除大类筛选');
-      chip.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.activeCategory = 'all';
-        applyFilter();
+    return [...groups.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0], 'zh', { numeric: true }))
+      .map(([key, items]) => {
+        const match = key.match(/^(0x[0-9a-f]+)\s*(.*)$/i);
+        return {
+          key,
+          code: match ? match[1] : 'DIR',
+          name: match ? (match[2] || key) : key,
+          items,
+        };
       });
-    }
-    chip.textContent = `${group.name} ×`;
-    chip.hidden = false;
-    chip.setAttribute('aria-pressed', 'true');
-    dom.filters.prepend(chip);
   }
 
-  function renderDirectory() {
-    if (!dom.dirGrid) return;
-    dom.dirGrid.innerHTML = state.categories.map((group) => `
-      <button class="dir-item" type="button" data-category="${esc(group.key)}" aria-pressed="false">
-        <span class="dir-code">${esc(group.code)}</span>
-        <span class="dir-main">
-          <strong>${esc(group.name)}</strong>
-          <span>${group.count} 篇 · ${esc(group.desc)}</span>
-        </span>
-        <span class="dir-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-      </button>`).join('');
+  function renderDirectoryPage() {
+    if (!dom.dirSections) return;
+    if (dom.dirTotalCats) dom.dirTotalCats.textContent = state.categories.length;
+    if (dom.dirTotalNotes) dom.dirTotalNotes.textContent = state.articles.length;
+    dom.dirSections.innerHTML = state.categories.map((category, index) => {
+      const links = category.items.map((article) => `
+        <a class="dir-link" href="${postHash(article.path)}">
+          <span class="dir-link-main">
+            <strong>${esc(article.title)}</strong>
+          </span>
+          <span class="dir-link-meta">${fmtDate(article.date)} · ${article.minutes} min</span>
+          <span class="dir-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </a>`).join('');
+      return `<section class="dir-section" aria-labelledby="dir-heading-${index}">
+        <header class="dir-section-head">
+          <span class="dir-code">${esc(category.code)}</span>
+          <div class="dir-section-title">
+            <h2 id="dir-heading-${index}">${esc(category.name)}</h2>
+            <p>article/${esc(category.key)} · ${category.items.length} 篇笔记</p>
+          </div>
+        </header>
+        <div class="dir-links">${links}</div>
+      </section>`;
+    }).join('');
   }
 
-  function selectCategory(key) {
-    state.activeCategory = state.activeCategory === key ? 'all' : key;
-    state.activeTag = '全部';
-    state.query = '';
-    if (dom.filterInput) dom.filterInput.value = '';
-    applyFilter(true);
+  function updateBackLinks() {
+    const toDirectory = state.postOrigin === 'directory';
+    $$('[data-back]').forEach((link) => {
+      link.setAttribute('href', toDirectory ? '#/dir' : '#/');
+      const label = link.querySelector('.back-label');
+      if (label) label.textContent = toDirectory
+        ? '返回目录'
+        : (link.classList.contains('bottom') ? '返回全部笔记' : '返回笔记');
+    });
   }
 
   /* ---------------- tags / filters ---------------- */
@@ -263,7 +239,6 @@
   }
 
   function matches(article) {
-    if (state.activeCategory !== 'all' && categoryKey(article) !== state.activeCategory) return false;
     if (state.activeTag !== '全部' && !(article.tags || []).includes(state.activeTag)) return false;
     if (!state.query) return true;
     const q = state.query.toLowerCase();
@@ -276,12 +251,10 @@
     renderCards(state.filtered);
     dom.empty.hidden = state.filtered.length > 0;
     $$('.chip-btn', dom.filters).forEach((btn) => {
-      if (btn.classList.contains('dir-chip')) return;
-      const active = state.activeCategory === 'all' && btn.dataset.tag === state.activeTag;
+      const active = btn.dataset.tag === state.activeTag;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    updateDirectoryUI();
     if (scroll) {
       const notes = $('#notes');
       if (notes) notes.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -338,7 +311,6 @@
     dom.topicGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('.topic');
       if (!btn) return;
-      state.activeCategory = 'all';
       state.activeTag = btn.dataset.tag;
       state.query = '';
       if (dom.filterInput) dom.filterInput.value = '';
@@ -361,7 +333,23 @@
       const path = decodePostPath(hash);
       if (path) { openPost(path); return; }
     }
-    if (state.view === 'post') closePost();
+    if (hash === '#/dir' || hash === '#/directory') {
+      openDirectory();
+      return;
+    }
+    if (state.view !== 'home') goHome();
+  }
+
+  function activateView(view) {
+    dom.home.hidden = view !== 'home';
+    dom.post.hidden = view !== 'post';
+    dom.directory.hidden = view !== 'directory';
+    const active = view === 'directory';
+    $$('[data-route="directory"]').forEach((link) => {
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   }
 
   function swapView(apply) {
@@ -380,18 +368,17 @@
     const article = state.articles.find((a) => a.path === path);
     if (!article) {
       toast('没有找到这篇笔记');
-      if (state.view === 'post') closePost();
+      if (state.view === 'post') goHome();
       return;
     }
-    if (state.view !== 'post') state.homeScroll = window.scrollY;
+    if (state.view === 'home') state.homeScroll = window.scrollY;
+    else if (state.view === 'directory') state.directoryScroll = window.scrollY;
+    if (state.view !== 'post') state.postOrigin = state.view === 'directory' ? 'directory' : 'home';
     state.view = 'post';
     state.postPath = path;
     state.pendingScroll = null;
 
-    const shown = swapView(() => {
-      dom.home.hidden = true;
-      dom.post.hidden = false;
-    });
+    const shown = swapView(() => activateView('post'));
     dom.progress.classList.add('on');
     dom.readBar.style.transform = 'scaleX(0)';
     state.headings = [];
@@ -415,6 +402,7 @@
     dom.postStatus.innerHTML = '<span class="loader" aria-hidden="true"></span> 正在读取笔记…';
     dom.postSwitcher.innerHTML = '';
 
+    updateBackLinks();
     renderSwitcher(article);
 
     const token = ++state.postToken;
@@ -433,8 +421,28 @@
     }
   }
 
-  function closePost() {
+  function openDirectory() {
+    if (state.view === 'directory') return;
     if (dom.searchDialog?.open) closeSearch();
+    if (dom.lightbox && !dom.lightbox.hidden) closeLightbox();
+    const fromPost = state.view === 'post';
+    if (state.view === 'home') state.homeScroll = window.scrollY;
+    if (fromPost) state.postToken += 1;
+    const restore = fromPost && state.postOrigin === 'directory' ? state.directoryScroll : 0;
+    state.view = 'directory';
+    state.postPath = null;
+    state.pendingScroll = null;
+    dom.progress.classList.remove('on');
+    document.title = '目录 · Yoghurt321';
+    const updated = swapView(() => activateView('directory'));
+    Promise.resolve(updated).then(() => requestAnimationFrame(() => {
+      window.scrollTo({ top: restore || 0, behavior: 'auto' });
+    }));
+  }
+
+  function goHome() {
+    if (dom.searchDialog?.open) closeSearch();
+    if (dom.lightbox && !dom.lightbox.hidden) closeLightbox();
     state.view = 'home';
     state.postPath = null;
     state.postToken += 1;
@@ -442,10 +450,7 @@
     document.title = 'Yoghurt321 · 折腾笔记';
     const target = state.pendingScroll;
     state.pendingScroll = null;
-    const updated = swapView(() => {
-      dom.post.hidden = true;
-      dom.home.hidden = false;
-    });
+    const updated = swapView(() => activateView('home'));
     const restore = () => {
       if (target) {
         const el = document.getElementById(target);
@@ -854,28 +859,15 @@
   });
   dom.filters?.addEventListener('click', (e) => {
     const btn = e.target.closest('.chip-btn');
-    if (!btn || btn.classList.contains('dir-chip')) return;
-    state.activeCategory = 'all';
+    if (!btn) return;
     state.activeTag = btn.dataset.tag;
     applyFilter();
   });
   $('#resetFilter')?.addEventListener('click', () => {
-    state.activeCategory = 'all';
     state.activeTag = '全部';
     state.query = '';
     if (dom.filterInput) dom.filterInput.value = '';
     applyFilter();
-  });
-  dom.dirGrid?.addEventListener('click', (e) => {
-    const item = e.target.closest('.dir-item');
-    if (item) selectCategory(item.dataset.category);
-  });
-  dom.dirReset?.addEventListener('click', () => {
-    state.activeCategory = 'all';
-    state.activeTag = '全部';
-    state.query = '';
-    if (dom.filterInput) dom.filterInput.value = '';
-    applyFilter(true);
   });
 
   /* ---------------- navigation ---------------- */
@@ -893,9 +885,9 @@
     if (goto) {
       e.preventDefault();
       const id = goto.dataset.goto;
-      if (state.view === 'post') {
+      if (state.view !== 'home') {
         state.pendingScroll = id;
-        if (location.hash === '#/' || location.hash === '') closePost();
+        if (location.hash === '#/' || location.hash === '') goHome();
         else location.hash = '#/';
       } else {
         scrollToId(id);
@@ -907,7 +899,7 @@
       if (state.view === 'home') {
         e.preventDefault();
         state.pendingScroll = 'top';
-        closePost();
+        goHome();
       }
       // otherwise the hash change is handled by the router
     }

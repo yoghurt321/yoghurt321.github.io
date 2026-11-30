@@ -1,7 +1,7 @@
 # Yoghurt321 · 折腾笔记
 
 个人计算机科学笔记站。原生 HTML / CSS / JavaScript，无框架、无追踪，Markdown 驱动。
-界面使用 Material 3 设计语言，默认跟随系统明暗；主页目录按主要主题归档。
+界面使用 Material 3 设计语言，默认跟随系统明暗；独立目录页按 `article/` 下的大类归档。
 
 ## 本地预览
 
@@ -29,11 +29,10 @@ python tools/generate_articles.py
 ```
 
 `articles.json` 提供标题、摘要、标签、阅读时间、封面和日期；摘要取正文首段，
-标签按关键词自动匹配。主页目录的大类在 `static/js/blog.js` 的 `DIRECTORY_GROUPS`
-中定义，每篇笔记按第一个匹配的大类归档；新增主题词时同时更新生成脚本里的
-`TAG_RULES` 和这里。生成脚本会保留已有文章的日期，因此 CI 检出不会把全部
-文章日期改成当天；新文章的日期取首次生成时间。想调整标签规则，修改
-`tools/generate_articles.py` 中的 `TAG_RULES`。
+标签按关键词自动匹配。目录页读取 `article/` 的一级子目录作为大类，文章放在哪个
+文件夹就归到哪个大类，无需手工维护。生成脚本会保留已有文章的日期，因此 CI
+检出不会把全部文章日期改成当天；新文章的日期取首次生成时间。想调整标签规则，
+修改 `tools/generate_articles.py` 中的 `TAG_RULES`。
 
 工作流也可以在 GitHub 的 Actions 页面手动触发（Refresh article index → Run workflow）。
 
