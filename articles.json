@@ -1,5 +1,5 @@
 {
-  "count": 22,
+  "count": 23,
   "articles": [
     {
       "title": "操作系统-编程与环境变量",
@@ -15,6 +15,21 @@
       "date": "2026-11-30",
       "minutes": 2,
       "chars": 547
+    },
+    {
+      "title": "SQL注入测试指南",
+      "path": "article/0x2漏洞利用指南/SQL注入测试指南.md",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "网络",
+        "Linux",
+        "Android"
+      ],
+      "excerpt": "mysql、mssql、mariadb、oracle、postgresql 1.单行注释符\"#\" 2.单行注释符\"--\" 在url编码中表现为\"--+\"，浏览器中空格符号会被处理掉，用+替代",
+      "cover": "",
+      "date": "2026-11-30",
+      "minutes": 10,
+      "chars": 2953
     },
     {
       "title": "Git",
