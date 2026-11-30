@@ -3,6 +3,8 @@
 
 Usage: python tools/generate_articles.py
 Re-run after adding or editing notes, then commit articles.json.
+Existing dates are preserved so CI checkouts (which reset mtimes) do not
+rewrite the whole archive with the current date.
 """
 
 from __future__ import annotations
@@ -112,10 +114,25 @@ def first_image(raw: str) -> str:
     return ""
 
 
+def previous_dates() -> dict[str, str]:
+    try:
+        data = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    dates = {}
+    for item in data.get("articles", []):
+        path = item.get("path")
+        date = item.get("date")
+        if isinstance(path, str) and isinstance(date, str):
+            dates[path] = date
+    return dates
+
+
 def build() -> list[dict]:
     articles = []
     if not ARTICLE_DIR.exists():
         return articles
+    known_dates = previous_dates()
     for category_dir in sorted(ARTICLE_DIR.iterdir()):
         if not category_dir.is_dir():
             continue
@@ -129,15 +146,17 @@ def build() -> list[dict]:
             if len(excerpt) > 150:
                 excerpt = excerpt[:147].rstrip() + "…"
             stat = md.stat()
+            relative = md.relative_to(ROOT).as_posix()
             articles.append(
                 {
                     "title": title,
-                    "path": md.relative_to(ROOT).as_posix(),
+                    "path": relative,
                     "category": category_dir.name,
                     "tags": pick_tags(title, raw),
                     "excerpt": excerpt,
                     "cover": first_image(raw),
-                    "date": time.strftime("%Y-%m-%d", time.localtime(stat.st_mtime)),
+                    "date": known_dates.get(relative)
+                    or time.strftime("%Y-%m-%d", time.localtime(stat.st_mtime)),
                     "minutes": reading_time(raw),
                     "chars": len(CJK.findall(strip_markdown(raw))) + len(LATIN_WORD.findall(strip_markdown(raw))),
                 }
@@ -149,7 +168,6 @@ def build() -> list[dict]:
 def main() -> None:
     articles = build()
     payload = {
-        "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "count": len(articles),
         "articles": articles,
     }

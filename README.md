@@ -15,16 +15,24 @@ python -m http.server 8123
 1. 把 Markdown 放进分类目录，例如 `article/0x0计算机科学基础/新笔记.md`。
 2. 图片放在文章旁的图片目录，并在 Markdown 中使用相对路径，例如
    `![截图](新笔记_image/shot.png)`。
-3. 重新生成索引：
+3. 提交 Markdown、图片并推送到 `main`。
 
-   ```bash
-   python tools/generate_articles.py
-   ```
+推送到 `main` 后，`.github/workflows/refresh-index.yml` 会自动运行索引脚本，
+把更新后的 `articles.json` 提交回仓库；GitHub Pages 随后重新部署。
+首次部署可能短暂显示旧索引，自动提交完成后再刷新即可。
 
-4. 一起提交 Markdown、图片和 `articles.json`，推送到 `main` 后 GitHub Pages 自动更新。
+本地预览前可以手动生成一次索引：
+
+```bash
+python tools/generate_articles.py
+```
 
 `articles.json` 提供标题、摘要、标签、阅读时间、封面和日期；摘要取正文首段，
-标签按关键词自动匹配。想调整标签规则，修改 `tools/generate_articles.py` 中的 `TAG_RULES`。
+标签按关键词自动匹配。生成脚本会保留已有文章的日期，因此 CI 检出不会把全部
+文章日期改成当天；新文章的日期取首次生成时间。想调整标签规则，修改
+`tools/generate_articles.py` 中的 `TAG_RULES`。
+
+工作流也可以在 GitHub 的 Actions 页面手动触发（Refresh article index → Run workflow）。
 
 ## 结构
 
@@ -36,6 +44,7 @@ static/css/blog.css        全部样式
 static/js/blog.js          路由、渲染、搜索、主题
 static/js/marked.min.js    Markdown 解析
 tools/generate_articles.py 索引生成脚本
+.github/workflows/refresh-index.yml  推送后自动刷新索引
 ```
 
 文章页支持代码复制、目录、阅读进度、图片灯箱；含 `$$…$$` 或 `\(…\)` 的公式会按需加载 MathJax。

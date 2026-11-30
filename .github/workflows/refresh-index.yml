@@ -1,0 +1,48 @@
+name: Refresh article index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "article/**"
+      - "tools/generate_articles.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-article-index
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh articles.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          python tools/generate_articles.py
+
+      - name: Commit index if changed
+        run: |
+          if git diff --quiet -- articles.json; then
+            echo "articles.json is already up to date."
+            exit 0
+          fi
+          git add articles.json
+          git commit -m "chore: refresh article index"
+          git push origin HEAD:main
