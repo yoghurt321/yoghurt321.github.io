@@ -1,0 +1,331 @@
+{
+  "generated": "2026-11-30T13:04:19",
+  "count": 22,
+  "articles": [
+    {
+      "title": "操作系统-编程与环境变量",
+      "path": "article/0x0计算机科学基础/操作系统-编程与环境变量.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "系统",
+        "脚本"
+      ],
+      "excerpt": "安同时安装多个版本的python，将python.exe修改为对应版本的pythonxx.exe，pip3.exe修改为pip3x.exe",
+      "cover": "",
+      "date": "2026-11-30",
+      "minutes": 2,
+      "chars": 547
+    },
+    {
+      "title": "Git",
+      "path": "article/0x0计算机科学基础/Git.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "网络",
+        "系统"
+      ],
+      "excerpt": "绑定远程仓库 将生成的公钥上传到github进行绑定即可 开发 普通 Fork 流程 在网页上 Fork 仓库 克隆（Clone）你自己的复制品",
+      "cover": "git_image/image-20250320090815741.png",
+      "date": "2026-11-29",
+      "minutes": 1,
+      "chars": 322
+    },
+    {
+      "title": "ADB",
+      "path": "article/0x0计算机科学基础/ADB.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Android"
+      ],
+      "excerpt": "一篇尚未写摘要的笔记。",
+      "cover": "",
+      "date": "2026-11-25",
+      "minutes": 1,
+      "chars": 4
+    },
+    {
+      "title": "操作系统基础-Linux",
+      "path": "article/0x0计算机科学基础/操作系统基础-Linux.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Linux",
+        "系统",
+        "网络"
+      ],
+      "excerpt": "真正的 Linux 指的是系统内核，而我们常说的 Linux 指的是\"发行版完整的包含一些基础软件的操作系统\" 其中 Bash 是目前最常用的 Shell 。MacOS 中的默认 Shell 就是 Bash 。 通过执行 echo $SHELL 命令可以查看到当前正在使用的 Shell 。还可…",
+      "cover": "",
+      "date": "2026-08-24",
+      "minutes": 11,
+      "chars": 3705
+    },
+    {
+      "title": "OpenSSL使用指南",
+      "path": "article/0x0计算机科学基础/OpenSSL使用指南.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "安全",
+        "系统",
+        "脚本"
+      ],
+      "excerpt": "openssl是一个开源的加密工具包，提供了各种加密、解密、签名、验证等功能 MD5是一种常用的哈希算法，它将任意长度的输入数据转换为固定长度的输出（通常是128位的哈希值）",
+      "cover": "",
+      "date": "2026-08-24",
+      "minutes": 1,
+      "chars": 205
+    },
+    {
+      "title": "操作系统-网络通讯",
+      "path": "article/0x0计算机科学基础/操作系统-网络通讯.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "网络",
+        "系统",
+        "安全"
+      ],
+      "excerpt": "在OSI的7层中，会话层（Session Layer）和表示层（Presentation Layer）在实际的互联网应用中，并没有独立存在的必要，功能被分散了。 在OSI七层看来：你打开浏览器（应用层）-> 数据要加密（表示层）-> 建立会话通道（会话层）-> 可靠传输（传输层）-> 路由寻址…",
+      "cover": "",
+      "date": "2026-08-10",
+      "minutes": 3,
+      "chars": 838
+    },
+    {
+      "title": "常见问题与惯例",
+      "path": "article/0x0计算机科学基础/常见问题与惯例.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "Windows",
+        "Docker"
+      ],
+      "excerpt": "找到对应磁盘的编号x 再次弹出设备即可 Win10更新禁用 服务 win+R→services.msc Windows Update→常规→启动类型→设置为禁用 Windows Update→恢复→第一次失败→设置为无操作 在此事件之后重置失败计数→设置为9999天 应用→确定 组策略 win…",
+      "cover": "image_常见问题与惯例/image-20251014170721697.png",
+      "date": "2026-08-10",
+      "minutes": 3,
+      "chars": 806
+    },
+    {
+      "title": "可执行程序编译指南",
+      "path": "article/0x0计算机科学基础/可执行程序编译指南.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "Windows",
+        "Linux"
+      ],
+      "excerpt": "预处理 (Preprocessing)、编译 (Compilation)、汇编 (Assembly)、链接 (Linking)",
+      "cover": "image_可执行程序编译指南/image-20251114121904293.png",
+      "date": "2026-08-10",
+      "minutes": 1,
+      "chars": 331
+    },
+    {
+      "title": "脚本语言-vbs",
+      "path": "article/0x0计算机科学基础/脚本语言-vbs.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "脚本",
+        "Windows",
+        "系统"
+      ],
+      "excerpt": "WS.AppActivate \"weixin\"：尝试激活(即把焦点切换到最前面)标题栏包含 \"weixin\" 文本的窗口，可以使用VS的Spy++的窗口搜索功能查找标题 for i=1 to 20：开始一个循环，重复执行下面的代码块 20 次(i 的值从 1 递增到 20) WS.SendKe…",
+      "cover": "",
+      "date": "2026-07-24",
+      "minutes": 1,
+      "chars": 226
+    },
+    {
+      "title": "脚本语言-bat",
+      "path": "article/0x0计算机科学基础/脚本语言-bat.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "脚本",
+        "Windows"
+      ],
+      "excerpt": "关于中文显示乱码的问题 将文件的编码保存为ANSI即可解决",
+      "cover": "",
+      "date": "2026-07-24",
+      "minutes": 1,
+      "chars": 46
+    },
+    {
+      "title": "小米电视去广告",
+      "path": "article/0x0计算机科学基础/小米电视去广告.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "网络"
+      ],
+      "excerpt": "路由器或网关中改dns",
+      "cover": "小米电视去广告_image/image-20251023160943024.png",
+      "date": "2026-06-11",
+      "minutes": 1,
+      "chars": 10
+    },
+    {
+      "title": "Adb & Android Studio",
+      "path": "article/0x0计算机科学基础/Adb & Android Studio.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Android",
+        "脚本"
+      ],
+      "excerpt": "OEM启动 · 写入指纹(Pixel 9 Pro) · Pixel4的指纹 · adb reboot",
+      "cover": "",
+      "date": "2026-06-07",
+      "minutes": 1,
+      "chars": 5
+    },
+    {
+      "title": "WSL的使用指南",
+      "path": "article/0x0计算机科学基础/WSL的使用指南.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Linux",
+        "网络",
+        "脚本"
+      ],
+      "excerpt": "重启 https://mirrors.tuna.tsinghua.edu.cn/ubuntu-cloud-images/wsl/jammy/20250318/ubuntu-jammy-wsl-amd64-ubuntu22.04lts.rootfs.tar.gz",
+      "cover": "",
+      "date": "2026-06-04",
+      "minutes": 1,
+      "chars": 68
+    },
+    {
+      "title": "雷电模拟器&adb",
+      "path": "article/0x0计算机科学基础/雷电模拟器&adb.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Android",
+        "脚本",
+        "系统"
+      ],
+      "excerpt": "前言 在正式开始之前，按照套路，先得介绍点adb的基础知识。学会了adb的使用，下面的大部分内容其实基本不用看了。好吧，废话不说，让我们立刻开始我们的3分钟精通adb之旅吧。",
+      "cover": "",
+      "date": "2026-05-31",
+      "minutes": 3,
+      "chars": 767
+    },
+    {
+      "title": "脚本语言-bash",
+      "path": "article/0x0计算机科学基础/脚本语言-bash.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "脚本",
+        "Linux",
+        "系统"
+      ],
+      "excerpt": "脚本解释器，不管选择哪种最后调用的还是/bin/dash ! /bin/bash ! /bin/dash ! /bin/sh",
+      "cover": "",
+      "date": "2026-05-31",
+      "minutes": 2,
+      "chars": 567
+    },
+    {
+      "title": "常见加解密算法",
+      "path": "article/0x0计算机科学基础/常见加解密算法.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "安全",
+        "网络",
+        "开发"
+      ],
+      "excerpt": "MD5是一个非常常见的摘要(hsh)逻辑.其特点就是小巧.速度快.极难被破解，md5依然是国内非常多的互联网公司选择的密码摘 要算法 1.这玩意不可逆.所以.摘要算法就不是一个加密逻辑 2.相同的内容计算出来的摘要应该是一样的 3.不同的内容（哪怕是一丢丢丢丢丢不一样）计算出来的结果差别非常大",
+      "cover": "",
+      "date": "2026-05-31",
+      "minutes": 4,
+      "chars": 1331
+    },
+    {
+      "title": "docker-compose",
+      "path": "article/0x0计算机科学基础/docker-compose.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Docker",
+        "系统",
+        "网络"
+      ],
+      "excerpt": "安装 · 常用命令",
+      "cover": "",
+      "date": "2026-05-31",
+      "minutes": 1,
+      "chars": 6
+    },
+    {
+      "title": "Docker使用及相关平台备忘",
+      "path": "article/0x0计算机科学基础/Docker使用及相关平台备忘.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Docker",
+        "系统",
+        "网络"
+      ],
+      "excerpt": "Docker的常见用法及项目的安装备忘录 本地没有镜像的话 docker 会自动到 registry仓库中去找 注意：该镜像大小有10-20G左右，拉取前要预留好空间",
+      "cover": "",
+      "date": "2026-05-31",
+      "minutes": 1,
+      "chars": 127
+    },
+    {
+      "title": "Arch Linux安装",
+      "path": "article/0x0计算机科学基础/Arch Linux安装.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Linux",
+        "系统",
+        "网络"
+      ],
+      "excerpt": "查看同步后的时钟状态信息 查看一下我们当前的磁盘状态 记住我们要操作的盘叫做sda后，接下来我们使用cfdisk来进行磁盘操作，运行命令",
+      "cover": "",
+      "date": "2026-05-31",
+      "minutes": 6,
+      "chars": 2178
+    },
+    {
+      "title": "poc编写指南-yaml",
+      "path": "article/0x0计算机科学基础/poc编写指南-yaml.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "安全",
+        "网络",
+        "开发"
+      ],
+      "excerpt": "YAML（YAML Ain't Markup Language，即YAML不是一种标记语言） YAML与JSON代码比较 冒号后面一定要加空格 大小写敏感 使用缩进表示层级关系，缩进不允许使用tab，只允许空格，缩进的空格数不重要，只要相同层级的元素左对齐即可 \"#\"表示注释",
+      "cover": "",
+      "date": "2026-02-27",
+      "minutes": 2,
+      "chars": 446
+    },
+    {
+      "title": "脚本语言-powershell",
+      "path": "article/0x0计算机科学基础/脚本语言-powershell.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "脚本",
+        "Windows",
+        "系统"
+      ],
+      "excerpt": "编程有两种，一种是面向过程，一种是面向对象 面向过程编程以过程为中心，将任务分解为步骤按顺序执行 C语言是一种典型的面向过程的编程语言，它本身不直接支持面向对象编程的概念。在C语言中没有类cIss和对象object的语法结构。不过，可以通过一些编程技巧来模拟面向对象的特性；如，通过结构体str…",
+      "cover": "",
+      "date": "2025-12-14",
+      "minutes": 3,
+      "chars": 994
+    },
+    {
+      "title": "操作系统基础-Windows",
+      "path": "article/0x0计算机科学基础/操作系统基础-Windows.md",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "系统",
+        "Windows",
+        "脚本"
+      ],
+      "excerpt": "如果远程登录3389桌面的话，可以用这个命令把对方的远程登陆注销掉 显示文本文件的内容 类似于Linux中的grep命令 控制面板-程序-打开或关闭Windows功能-telnet客户端",
+      "cover": "",
+      "date": "2025-10-05",
+      "minutes": 2,
+      "chars": 409
+    }
+  ]
+}

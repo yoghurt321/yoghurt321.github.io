@@ -1,192 +1,274 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN" data-theme="dark">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="Academic Webpage" />
-    <meta name="author" content="yixin0313" />
-    <title id="title"></title>
-
-    <!-- Icon -->
-    <link rel="icon" type="image/x-icon" href="static/assets/favicon.ico" />
-
-    <!-- Bootstrap icons-->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
-
-    <!-- Google fonts-->
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,600;1,600&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,300;0,500;0,600;0,700;1,300;1,500;1,600;1,700&amp;display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;1,400&amp;display=swap"
-        rel="stylesheet" />
-
-    <!-- Core theme CSS (includes Bootstrap)-->
-    <link type="text/css" href="static/css/styles.css" rel="stylesheet" />
-    <link type="text/css" href="static/css/main.css" rel="stylesheet" />
-
-    <!-- Bootstrap core JS-->
-    <script type="text/javascript" src="static/js/bootstrap.bundle.min.js"></script>
-
-    <!-- For Compatability -->
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-
-    <!-- Markdown -->
-    <script type="text/javascript" src="static/js/marked.min.js"></script>
-
-    <!-- Mathematics -->
-    <script>
-        // See https://docs.mathjax.org/en/latest/index.html for more details.
-        MathJax = {
-            tex: {
-                packages: {},              // extensions to use
-                inlineMath: [              // start/end delimiter pairs for in-line math
-                    ['$', '$'],
-                    ['\\(', '\\)']
-                ],
-                displayMath: [             // start/end delimiter pairs for display math
-                    ['$$', '$$'],
-                    ['\\[', '\\]']
-                ],
-                processEscapes: false,      // use \$ to produce a literal dollar sign
-                processEnvironments: true, // process \begin{xxx}...\end{xxx} outside math mode
-                processRefs: true,         // process \ref{...} outside of math mode
-                digits: /^(?:[0-9]+(?:\{,\}[0-9]{3})*(?:\.[0-9]*)?|\.[0-9]+)/,    // pattern for recognizing numbers
-                tags: 'all',              // or 'ams' or 'all'
-                tagSide: 'right',          // side for \tag macros
-                tagIndent: '0.8em',        // amount to indent tags
-                useLabelIds: true,         // use label name rather than tag for ids
-                maxMacros: 10000,          // maximum number of macro substitutions per expression
-                maxBuffer: 5 * 1024,       // maximum size for the internal TeX string (5K)
-                // baseURL:                   // URL for use with links to tags (when there is a <base> tag in effect)
-                // (document.getElementsByTagName('base').length === 0) ? '' : String(document.location).replace(/#.*$/, ''),
-                formatError:               // function called when TeX syntax errors occur
-                    (jax, err) => jax.formatError(err)
-            }
-        };
-    </script>
-    <script type="text/javascript" id="MathJax-script"
-        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <script type="text/javascript" id="MathJax-script" async
-        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-
-    <!-- Core JS-->
-    <script type="text/javascript" src="static/js/scripts.js"></script>
-    <script type="text/javascript" src="static/js/js-yaml.min.js"></script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yoghurt321 · 折腾笔记</title>
+  <meta name="description" content="Yoghurt321 的计算机科学笔记：Linux、网络、安全、脚本、Docker 与开发工具。">
+  <meta name="author" content="Yoghurt321">
+  <meta name="theme-color" content="#07080c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="static/assets/avatar.png">
+  <link rel="preload" as="image" href="static/assets/avatar.png">
+  <link rel="stylesheet" href="static/css/blog.css">
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      const saved = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+    } catch (e) { }
+  </script>
+  <script defer src="static/js/marked.min.js"></script>
+  <script defer src="static/js/blog.js"></script>
 </head>
 
-<body id="page-top">
-    <!-- Navigation-->
-    <nav class="header navbar navbar-expand-lg navbar-light fixed-top shadow-sm" id="mainNav">
-        <div class="container px-5">
-            <a id="page-top-title" class="navbar-brand fw-bold" href="#page-top"></a>
-            <!-- <a href="#page-top"><img src="static/assets/img/CUMT_LOGO.svg" style="width: 11rem;"></a> -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
-                aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-                MENU
-                <i class="bi-list"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarResponsive">
-                <ul class="navbar-nav ms-auto me-4 my-3 my-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#home">HOME</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#awards">AWARDS</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#experience">EXPERIENCE</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#publications">PUBLICATIONS</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
 
-    <!-- Top Section -->
-    <section class="top-section" style="background-image: url('static/assets/img/background.jpeg');">
-        <div class="top-section-content">
-            <div class="container px-5">
-                <h2 id="top-section-bg-text" class="text-white display-3 lh-1 font-alt"></h2>
-            </div>
-        </div>
-    </section>
-    <!-- Top Section -->
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora-a"></span>
+    <span class="aurora-b"></span>
+    <span class="aurora-c"></span>
+  </div>
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="read-progress" aria-hidden="true"><i id="readBar"></i></div>
 
-    <!-- Photo -->
-    <div class="container px-5">
-        <div id="avatar">
-            <img class="shadow" src="static/assets/img/photo.png">
-        </div>
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#/" data-home aria-label="返回首页">
+        <span class="brand-mark">Y</span>
+        <span class="brand-text">Yoghurt321<em>/.notes</em></span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#/" data-goto="top">首页</a>
+        <a href="#/" data-goto="notes">文章</a>
+        <a href="#/" data-goto="topics">主题</a>
+        <a href="#/" data-goto="about">关于</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn search-trigger" id="searchBtn" type="button" aria-label="搜索笔记">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span class="search-label">搜索</span>
+          <kbd class="search-kbd">⌘K</kbd>
+        </button>
+        <button class="icon-btn theme-toggle" id="themeBtn" type="button" aria-label="切换明暗主题">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"></path></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
+      </div>
     </div>
-    <!-- Photo -->
+  </header>
 
-    <!-- Home -->
-    <section class="bg-gradient-primary-to-secondary-light mt5 md5" id="home">
-        <div class="container px-5">
-            <header>
-                <h2 id="home-subtitle"> </h2>
-                <!-- <span class="bi bi-list"></span> -->
-            </header>
-            <div class="main-body" id="home-md"></div>
+  <main id="main">
+    <!-- ================= HOME ================= -->
+    <section class="view" id="view-home">
+
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="pulse"></span> NOTEBOOK · 持续更新</p>
+          <h1 class="reveal" style="--d:.05s">
+            把折腾过的<br>
+            <span class="gradient-text">系统与代码</span><br>
+            留下来。
+          </h1>
+          <p class="lede reveal" style="--d:.12s"><span id="typer">记录每一次踩坑，也记录每一次解决。</span><span class="caret" aria-hidden="true"></span></p>
+          <div class="cta reveal" style="--d:.18s">
+            <button class="btn btn-primary" type="button" data-goto="notes">
+              浏览笔记
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </button>
+            <button class="btn btn-ghost" type="button" data-goto="about">关于我</button>
+          </div>
+          <dl class="stats reveal" style="--d:.24s">
+            <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
+            <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
+            <div><dt>主题</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
+          </dl>
         </div>
-    </section>
-    <!-- Home -->
 
-    <!-- Awards -->
-    <section class="bg-gradient-primary-to-secondary-light mt5 md5" id="awards">
-        <div class="container px-5">
-            <header>
-                <h2 id="awards-subtitle"><i class="bi bi-award-fill"></i>AWARDS </h2>
-            </header>
-            <div class="main-body" id="awards-md"></div>
-
-        </div>
-    </section>
-    <!-- Awards -->
-
-    <!-- Experience -->
-    <section class="bg-gradient-primary-to-secondary-dark mt5 md5" id="experience">
-        <div class="container px-5">
-            <header>
-                <h2 id="experience-subtitle"><i class="bi bi-briefcase-fill"></i> EXPERIENCE </h2>
-            </header>
-            <div class="main-body" id="experience-md"></div>
-        </div>
-    </section>
-    <!-- Experience -->
-
-    <!-- Publications -->
-    <section class="bg-gradient-primary-to-secondary-gray mt5 md5" id="publications">
-        <div class="container px-5">
-            <header>
-                <h2 id="publications-subtitle"><i class="bi bi-file-text-fill"></i>&nbsp;PUBLICATIONS</h2>
-            </header>
-            <div class="main-body" id="publications-md"></div>
-
-        </div>
-    </section>
-    <!-- Publications  -->
-
-    <!-- Footer-->
-    <footer class="bg-bottom text-center py-5">
-        <div class="container px-5">
-            <div class="text-white-50 small">
-                <div id="copyright-text" class="mb-2"></div>
-                <a id="github-link" href="https://github.com/senli1073">Github</a>
-                <span class="mx-1">&middot;</span>
-                <a id="license-link"
-                    href="https://github.com/senli1073/senli1073.github.io/blob/main/LICENSE">License</a>
+        <div class="hero-art reveal" style="--d:.15s">
+          <div class="ring ring-a" aria-hidden="true"></div>
+          <div class="ring ring-b" aria-hidden="true"></div>
+          <div class="profile-card glass">
+            <div class="profile-top">
+              <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
+              <div class="profile-id">
+                <strong>Yoghurt321</strong>
+                <span>CS learner · tinkerer</span>
+              </div>
+              <span class="status"><i></i>writing</span>
             </div>
+            <div class="terminal" aria-hidden="true">
+              <div class="term-bar"><i></i><i></i><i></i><span>~/notes</span></div>
+              <pre><span class="c-p">$</span> whoami
+Yoghurt321
+<span class="c-p">$</span> ls topics/
+<span class="c-b">linux</span>   network   security
+coding  docker    android
+<span class="c-p">$</span> tail -f life.log
+<span class="c-g">●</span> still learning, still building_</pre>
+            </div>
+            <div class="profile-foot">
+              <span><b id="heroCount">—</b> 篇笔记</span>
+              <span class="dot">·</span>
+              <span>since 2025</span>
+            </div>
+          </div>
+          <span class="float-tag t1" aria-hidden="true">$ git commit -m "learn"</span>
+          <span class="float-tag t2" aria-hidden="true">/etc/notes</span>
         </div>
-    </footer>
+      </section>
 
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Linux</span><b>·</b><span>网络协议</span><b>·</b><span>OpenSSL</span><b>·</b><span>Docker</span><b>·</b><span>Git</span><b>·</b><span>Android / ADB</span><b>·</b><span>Shell</span><b>·</b><span>系统原理</span><b>·</b>
+          <span>Linux</span><b>·</b><span>网络协议</span><b>·</b><span>OpenSSL</span><b>·</b><span>Docker</span><b>·</b><span>Git</span><b>·</b><span>Android / ADB</span><b>·</b><span>Shell</span><b>·</b><span>系统原理</span><b>·</b>
+        </div>
+      </div>
+
+      <section class="section" id="notes">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker reveal">LIBRARY</p>
+            <h2 class="section-title reveal" style="--d:.05s">最新笔记</h2>
+          </div>
+          <label class="inline-search reveal" style="--d:.1s">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input type="search" id="filterInput" placeholder="筛选标题、标签…" autocomplete="off" aria-label="筛选笔记">
+          </label>
+        </div>
+
+        <div class="chips" id="tagFilters" role="group" aria-label="按标签筛选"></div>
+
+        <div class="article-grid" id="articleGrid" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="empty-glyph">404</span>
+          <p>没有匹配的笔记，换个关键词试试。</p>
+          <button class="btn btn-ghost" type="button" id="resetFilter">清除筛选</button>
+        </div>
+      </section>
+
+      <section class="section" id="topics">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker reveal">TOPICS</p>
+            <h2 class="section-title reveal" style="--d:.05s">按主题漫游</h2>
+          </div>
+          <p class="section-note reveal" style="--d:.1s">从系统底层到日常工具，都是亲手验证过的记录。</p>
+        </div>
+        <div class="topic-grid" id="topicGrid"></div>
+      </section>
+
+      <section class="section about-wrap" id="about">
+        <div class="about glass reveal">
+          <div class="about-head">
+            <span class="avatar-wrap big"><img src="static/assets/avatar.png" alt="Yoghurt321" width="88" height="88"></span>
+            <div>
+              <p class="section-kicker">ABOUT</p>
+              <h2 class="section-title">你好，我是 Yoghurt321。</h2>
+            </div>
+          </div>
+          <p class="about-text">
+            喜欢把系统拆开看看的计算机科学学习者。这里记录 Linux、网络、安全、脚本与开发工具的实际操作，
+            以及那些值得写下来、下次不用再查的解决方案。
+          </p>
+          <ul class="about-points">
+            <li><span>01</span> 能跑通的命令，才写进笔记</li>
+            <li><span>02</span> 先理解原理，再记住用法</li>
+            <li><span>03</span> 持续整理，持续更新</li>
+          </ul>
+          <div class="about-links">
+            <a class="btn btn-primary" href="https://github.com/yoghurt321" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.84.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
+              访问 GitHub
+            </a>
+            <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">文章索引</a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <p>© <span id="year">2026</span> Yoghurt321 · 把学到的写下来</p>
+          <p class="footer-meta">Handcrafted with HTML / CSS / JS · <a href="https://github.com/yoghurt321/yoghurt321.github.io" target="_blank" rel="noopener">source</a></p>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================= POST ================= -->
+    <section class="view post-view" id="view-post" hidden>
+      <div class="post-shell">
+        <aside class="post-aside" aria-label="文章目录">
+          <a class="back-link" href="#/" data-home>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+            返回笔记
+          </a>
+          <nav class="toc" id="toc">
+            <p class="toc-title">目录</p>
+            <div id="tocList"></div>
+          </nav>
+        </aside>
+
+        <article class="post-main">
+          <header class="post-head">
+            <div class="post-meta">
+              <span class="chip" id="postCat">计算机科学基础</span>
+              <span id="postDate"></span>
+              <span>·</span>
+              <span id="postTime"></span>
+            </div>
+            <h1 id="postTitle">加载中…</h1>
+            <p class="post-excerpt" id="postExcerpt"></p>
+            <div class="post-tags" id="postTags"></div>
+          </header>
+
+          <div class="post-status" id="postStatus" aria-live="polite">
+            <span class="loader" aria-hidden="true"></span>
+            正在读取笔记…
+          </div>
+
+          <div class="prose" id="postContent"></div>
+
+          <nav class="post-switcher" id="postSwitcher" aria-label="上一篇 / 下一篇"></nav>
+          <a class="back-link bottom" href="#/" data-home>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+            返回全部笔记
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Command palette -->
+  <dialog class="palette" id="searchDialog" aria-label="搜索笔记">
+    <div class="palette-box">
+      <div class="palette-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="searchInput" type="text" placeholder="搜索标题、标签、摘要…" autocomplete="off" spellcheck="false" aria-label="搜索关键词">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="palette-results" id="searchResults" role="listbox" aria-label="搜索结果"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 打开</span>
+        <span id="searchCount"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="查看大图">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+    <img id="lightboxImg" alt="">
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+  </button>
 </body>
-
 </html>
