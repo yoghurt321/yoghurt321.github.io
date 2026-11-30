@@ -12,7 +12,6 @@
   <link rel="preload" as="image" href="static/assets/avatar.png">
   <link rel="stylesheet" href="static/css/blog.css">
   <script>
-    document.documentElement.classList.add('js');
     try {
       const saved = localStorage.getItem('theme');
       document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
@@ -25,13 +24,7 @@
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
 
-  <div class="aurora" aria-hidden="true">
-    <span class="aurora-a"></span>
-    <span class="aurora-b"></span>
-    <span class="aurora-c"></span>
-  </div>
-  <div class="spotlight" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"></div>
   <div class="read-progress" aria-hidden="true"><i id="readBar"></i></div>
 
   <header class="nav" id="nav">
@@ -68,30 +61,28 @@
 
       <section class="hero" id="top">
         <div class="hero-copy">
-          <p class="eyebrow reveal"><span class="pulse"></span> NOTEBOOK · 持续更新</p>
-          <h1 class="reveal" style="--d:.05s">
+          <p class="eyebrow"><span class="pulse"></span> NOTEBOOK · 持续更新</p>
+          <h1>
             把折腾过的<br>
             <span class="gradient-text">系统与代码</span><br>
             留下来。
           </h1>
-          <p class="lede reveal" style="--d:.12s"><span id="typer">记录每一次踩坑，也记录每一次解决。</span><span class="caret" aria-hidden="true"></span></p>
-          <div class="cta reveal" style="--d:.18s">
+          <p class="lede">记录每一次踩坑，也记录每一次解决。</p>
+          <div class="cta">
             <button class="btn btn-primary" type="button" data-goto="notes">
               浏览笔记
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
             </button>
             <button class="btn btn-ghost" type="button" data-goto="about">关于我</button>
           </div>
-          <dl class="stats reveal" style="--d:.24s">
+          <dl class="stats">
             <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
             <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
             <div><dt>主题</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
           </dl>
         </div>
 
-        <div class="hero-art reveal" style="--d:.15s">
-          <div class="ring ring-a" aria-hidden="true"></div>
-          <div class="ring ring-b" aria-hidden="true"></div>
+        <div class="hero-art">
           <div class="profile-card glass">
             <div class="profile-top">
               <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
@@ -117,25 +108,16 @@ coding  docker    android
               <span>since 2025</span>
             </div>
           </div>
-          <span class="float-tag t1" aria-hidden="true">$ git commit -m "learn"</span>
-          <span class="float-tag t2" aria-hidden="true">/etc/notes</span>
         </div>
       </section>
-
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>Linux</span><b>·</b><span>网络协议</span><b>·</b><span>OpenSSL</span><b>·</b><span>Docker</span><b>·</b><span>Git</span><b>·</b><span>Android / ADB</span><b>·</b><span>Shell</span><b>·</b><span>系统原理</span><b>·</b>
-          <span>Linux</span><b>·</b><span>网络协议</span><b>·</b><span>OpenSSL</span><b>·</b><span>Docker</span><b>·</b><span>Git</span><b>·</b><span>Android / ADB</span><b>·</b><span>Shell</span><b>·</b><span>系统原理</span><b>·</b>
-        </div>
-      </div>
 
       <section class="section" id="notes">
         <div class="section-head">
           <div>
-            <p class="section-kicker reveal">LIBRARY</p>
-            <h2 class="section-title reveal" style="--d:.05s">最新笔记</h2>
+            <p class="section-kicker">LIBRARY</p>
+            <h2 class="section-title">最新笔记</h2>
           </div>
-          <label class="inline-search reveal" style="--d:.1s">
+          <label class="inline-search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
             <input type="search" id="filterInput" placeholder="筛选标题、标签…" autocomplete="off" aria-label="筛选笔记">
           </label>
@@ -154,16 +136,16 @@ coding  docker    android
       <section class="section" id="topics">
         <div class="section-head">
           <div>
-            <p class="section-kicker reveal">TOPICS</p>
-            <h2 class="section-title reveal" style="--d:.05s">按主题漫游</h2>
+            <p class="section-kicker">TOPICS</p>
+            <h2 class="section-title">按主题漫游</h2>
           </div>
-          <p class="section-note reveal" style="--d:.1s">从系统底层到日常工具，都是亲手验证过的记录。</p>
+          <p class="section-note">从系统底层到日常工具，都是亲手验证过的记录。</p>
         </div>
         <div class="topic-grid" id="topicGrid"></div>
       </section>
 
       <section class="section about-wrap" id="about">
-        <div class="about glass reveal">
+        <div class="about glass">
           <div class="about-head">
             <span class="avatar-wrap big"><img src="static/assets/avatar.png" alt="Yoghurt321" width="88" height="88"></span>
             <div>

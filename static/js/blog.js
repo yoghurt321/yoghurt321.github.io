@@ -21,6 +21,10 @@
     postToken: 0,
     tocButtons: [],
     headings: [],
+    headingTops: [],
+    postStart: 0,
+    postTotal: 1,
+    activeToc: -2,
   };
 
   const dom = {
@@ -125,7 +129,6 @@
       initHome();
       renderTopics();
       route();
-      bindReveal();
     } catch (err) {
       console.error(err);
       dom.grid.innerHTML = '';
@@ -136,71 +139,19 @@
   }
 
   function initHome() {
-    const counts = tagCounts();
     const totalChars = state.articles.reduce((sum, a) => sum + (a.chars || 0), 0);
-    animateCount($('[data-count="articles"]'), state.articles.length);
-    animateCount($('[data-count="chars"]'), Math.round(totalChars / 1000));
-    animateCount($('[data-count="tags"]'), counts.size);
+    const counts = tagCounts();
+    const setCount = (key, value) => {
+      const el = $(`[data-count="${key}"]`);
+      if (el) el.textContent = fmtNum(value);
+    };
+    setCount('articles', state.articles.length);
+    setCount('chars', Math.round(totalChars / 1000));
+    setCount('tags', counts.size);
     const heroCount = $('#heroCount');
     if (heroCount) heroCount.textContent = state.articles.length;
     renderFilters(counts);
     applyFilter(false);
-    typewriter();
-  }
-
-  function animateCount(el, target) {
-    if (!el) return;
-    if (reduceMotion) { el.textContent = fmtNum(target); return; }
-    const start = performance.now();
-    const duration = 900;
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = fmtNum(Math.round(target * eased));
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
-  /* ---------------- typewriter ---------------- */
-  function typewriter() {
-    const el = $('#typer');
-    if (!el) return;
-    const phrases = [
-      '记录每一次踩坑，也记录每一次解决。',
-      'Linux · 网络 · 安全 · 脚本 · Docker',
-      '能跑通的命令，才写进笔记。',
-    ];
-    if (reduceMotion) { el.textContent = phrases[0]; return; }
-    let phrase = 0;
-    let char = phrases[0].length;
-    let deleting = true;
-    let paused = 0;
-    const tick = () => {
-      const text = phrases[phrase];
-      if (paused > 0) { paused -= 1; setTimeout(tick, 90); return; }
-      if (!deleting) {
-        char += 1;
-        el.textContent = text.slice(0, char);
-        if (char >= text.length) {
-          deleting = true;
-          paused = 22;
-        }
-        setTimeout(tick, 42);
-      } else {
-        char -= 1;
-        el.textContent = text.slice(0, Math.max(0, char));
-        if (char <= 0) {
-          deleting = false;
-          phrase = (phrase + 1) % phrases.length;
-          char = 0;
-          setTimeout(tick, 260);
-        } else {
-          setTimeout(tick, 22);
-        }
-      }
-    };
-    setTimeout(tick, 2600);
   }
 
   /* ---------------- tags / filters ---------------- */
@@ -267,7 +218,7 @@
   function renderCards(list) {
     if (!dom.grid) return;
     dom.grid.innerHTML = list.map((article, i) => `
-      <a class="card" href="${postHash(article.path)}" style="--i:${i}">
+      <a class="card" href="${postHash(article.path)}">
         ${coverMarkup(article, i)}
         <div class="card-body">
           <h3>${esc(article.title)}</h3>
@@ -349,12 +300,17 @@
     state.postPath = path;
     state.pendingScroll = null;
 
-    swapView(() => {
+    const shown = swapView(() => {
       dom.home.hidden = true;
       dom.post.hidden = false;
     });
     dom.progress.classList.add('on');
     dom.readBar.style.transform = 'scaleX(0)';
+    state.headings = [];
+    state.headingTops = [];
+    state.activeToc = -2;
+    state.postStart = 0;
+    state.postTotal = 1;
     window.scrollTo({ top: 0, behavior: 'auto' });
     document.title = `${article.title} · Yoghurt321`;
 
@@ -378,9 +334,10 @@
       const res = await fetch(encodePath(path));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const markdown = await res.text();
+      await shown;
       if (token !== state.postToken) return;
-      renderPost(markdown, article);
       dom.postStatus.hidden = true;
+      renderPost(markdown, article);
     } catch (err) {
       if (token !== state.postToken) return;
       console.error(err);
@@ -453,12 +410,13 @@
     decorateCode(content);
     decorateTables(content);
     decorateImages(content);
-    buildToc(content, baseDir);
+    buildToc(content);
 
     if (!content.textContent.trim()) {
       content.innerHTML = '<p class="post-excerpt">这篇笔记还没有内容。</p>';
     }
     maybeTypesetMath(markdown, content);
+    measurePost();
     updateReadingProgress();
   }
 
@@ -500,6 +458,7 @@
     if (!hasMath(markdown)) return;
     loadMathJax()
       .then(() => window.MathJax.typesetPromise([content]))
+      .then(() => scheduleMeasure())
       .catch((err) => console.warn('MathJax:', err.message));
   }
 
@@ -604,6 +563,7 @@
 
   function decorateImages(content) {
     $$('img', content).forEach((img) => {
+      if (!img.complete) img.addEventListener('load', scheduleMeasure, { once: true });
       const alt = (img.getAttribute('alt') || '').trim();
       if (alt && !/^image[-_\d]/i.test(alt)) {
         const figure = document.createElement('figure');
@@ -616,7 +576,7 @@
     });
   }
 
-  function buildToc(content, baseDir) {
+  function buildToc(content) {
     const seen = new Set();
     state.headings = [];
     state.tocButtons = [];
@@ -638,7 +598,6 @@
       state.tocButtons.push(btn);
     });
     dom.toc.hidden = heads.length === 0;
-    void baseDir;
   }
 
   async function copyText(text) {
@@ -868,70 +827,48 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  let measureTimer = 0;
+  function scheduleMeasure() {
+    clearTimeout(measureTimer);
+    measureTimer = setTimeout(measurePost, 120);
+  }
+
+  function measurePost() {
+    if (state.view !== 'post' || !dom.postContent) return;
+    if (dom.post.hidden || !dom.postContent.offsetHeight) return;
+    const top = dom.postContent.getBoundingClientRect().top + window.scrollY;
+    state.postStart = top - 120;
+    state.postTotal = Math.max(1, dom.postContent.offsetHeight - window.innerHeight + 260);
+    state.headingTops = state.headings.map((h) => h.getBoundingClientRect().top + window.scrollY);
+    state.activeToc = -2;
+    updateReadingProgress();
+  }
+
   function updateReadingProgress() {
     if (state.view !== 'post') return;
-    const content = dom.postContent;
-    const start = content.getBoundingClientRect().top + window.scrollY - 120;
-    const total = Math.max(1, content.offsetHeight - window.innerHeight + 260);
-    const progress = Math.max(0, Math.min(1, (window.scrollY - start) / total));
+    const y = window.scrollY;
+    const progress = Math.max(0, Math.min(1, (y - state.postStart) / state.postTotal));
     dom.readBar.style.transform = `scaleX(${progress})`;
     const offset = 150;
     let current = -1;
-    state.headings.forEach((h, i) => {
-      if (h.getBoundingClientRect().top <= offset) current = i;
-    });
+    for (let i = 0; i < state.headingTops.length; i += 1) {
+      if (state.headingTops[i] <= y + offset) current = i;
+      else break;
+    }
+    if (current === state.activeToc) return;
+    state.activeToc = current;
     state.tocButtons.forEach((btn, i) => btn.classList.toggle('active', i === current));
   }
+
+  window.addEventListener('resize', scheduleMeasure, { passive: true });
 
   dom.toTop?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
-  /* ---------------- reveal / spotlight ---------------- */
-  function bindReveal() {
-    const items = $$('.reveal');
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      items.forEach((el) => el.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    items.forEach((el) => io.observe(el));
-  }
-
-  function bindSpotlight() {
-    const spot = $('.spotlight');
-    if (!spot || reduceMotion || !window.matchMedia('(pointer: fine)').matches) return;
-    let mx = window.innerWidth / 2;
-    let my = window.innerHeight / 3;
-    let cx = mx;
-    let cy = my;
-    let raf = 0;
-    const loop = () => {
-      cx += (mx - cx) * 0.12;
-      cy += (my - cy) * 0.12;
-      spot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      raf = requestAnimationFrame(loop);
-    };
-    document.addEventListener('mousemove', (e) => {
-      mx = e.clientX; my = e.clientY;
-      spot.classList.add('on');
-      if (!raf) loop();
-    }, { passive: true });
-    document.addEventListener('mouseleave', () => spot.classList.remove('on'));
-  }
-
   /* ---------------- misc ---------------- */
   $('#year') && ($('#year').textContent = new Date().getFullYear());
   window.addEventListener('hashchange', route);
-  window.addEventListener('load', () => { document.documentElement.classList.add('ready'); });
   onScroll();
-  bindSpotlight();
   load();
 })();
