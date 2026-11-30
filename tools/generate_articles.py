@@ -22,7 +22,8 @@ OUTPUT = ROOT / "articles.json"
 TAG_RULES = {
     "Linux": ["linux", "arch", "ubuntu", "wsl", "bash", "pacman", "systemd", "内核", "debian", "centos"],
     "网络": ["tcp", "ip地址", "dns", "网络", "端口", "http", "代理", "路由", "网关", "去广告", "抓包", "socket"],
-    "安全": ["加密", "解密", "漏洞", "poc", "openssl", "md5", "rsa", "aes", "哈希", "安全", "证书"],
+    "安全": ["加密", "解密", "漏洞", "漏洞利用", "poc", "openssl", "md5", "rsa", "aes", "哈希", "安全", "证书",
+             "sql注入", "sqlmap", "注入", "xss", "csrf", "ssrf", "payload", "union select"],
     "Docker": ["docker", "容器", "compose", "镜像"],
     "开发": ["git", "编译", "gcc", "golang", "java", "python", "环境变量", "依赖", "makefile"],
     "Android": ["adb", "android", "安卓", "模拟器", "手机"],

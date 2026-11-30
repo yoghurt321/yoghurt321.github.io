@@ -21,9 +21,9 @@
       "path": "article/0x2漏洞利用指南/SQL注入测试指南.md",
       "category": "0x2漏洞利用指南",
       "tags": [
+        "安全",
         "网络",
-        "Linux",
-        "Android"
+        "Linux"
       ],
       "excerpt": "mysql、mssql、mariadb、oracle、postgresql 1.单行注释符\"#\" 2.单行注释符\"--\" 在url编码中表现为\"--+\"，浏览器中空格符号会被处理掉，用+替代",
       "cover": "",
