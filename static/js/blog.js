@@ -129,7 +129,7 @@
   /* ---------------- load ---------------- */
   async function load() {
     try {
-      const res = await fetch('articles.json', { cache: 'no-cache' });
+      const res = await fetch(`articles.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       state.articles = Array.isArray(data.articles) ? data.articles : [];
@@ -434,7 +434,8 @@
 
     const token = ++state.postToken;
     try {
-      const res = await fetch(encodePath(path));
+      const version = article.hash || Date.now().toString(36);
+      const res = await fetch(`${encodePath(path)}?v=${encodeURIComponent(version)}`, { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const markdown = await res.text();
       await shown;
@@ -525,7 +526,7 @@
     content.innerHTML = marked.parse(markdown);
     const baseDir = article.path.slice(0, article.path.lastIndexOf('/') + 1);
 
-    fixAssets(content, baseDir);
+    fixAssets(content, baseDir, article.hash);
     decorateCallouts(content);
     decorateCode(content);
     decorateTables(content);
@@ -582,12 +583,13 @@
       .catch((err) => console.warn('MathJax:', err.message));
   }
 
-  function fixAssets(content, baseDir) {
+  function fixAssets(content, baseDir, version) {
     $$('img', content).forEach((img) => {
       const raw = img.getAttribute('src') || '';
       if (!raw || /^(?:[a-z]+:|\/\/|\/|#)/i.test(raw)) return;
       // marked already percent-encodes URLs; only the local directory needs encoding.
-      img.setAttribute('src', encodePath(baseDir) + raw);
+      const joiner = raw.includes('?') ? '&' : '?';
+      img.setAttribute('src', encodePath(baseDir) + raw + (version ? `${joiner}v=${encodeURIComponent(version)}` : ''));
       img.setAttribute('loading', 'lazy');
       img.setAttribute('decoding', 'async');
     });

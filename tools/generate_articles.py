@@ -9,6 +9,7 @@ rewrite the whole archive with the current date.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -152,6 +153,7 @@ def build() -> list[dict]:
                 {
                     "title": title,
                     "path": relative,
+                    "hash": hashlib.sha256(raw.encode("utf-8")).hexdigest()[:10],
                     "category": category_dir.name,
                     "tags": pick_tags(title, raw),
                     "excerpt": excerpt,

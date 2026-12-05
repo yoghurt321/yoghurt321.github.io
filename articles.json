@@ -4,6 +4,7 @@
     {
       "title": "操作系统-编程与环境变量",
       "path": "article/0x0计算机科学基础/操作系统-编程与环境变量.md",
+      "hash": "c5543d82d6",
       "category": "0x0计算机科学基础",
       "tags": [
         "开发",
@@ -19,6 +20,7 @@
     {
       "title": "SQL注入测试指南",
       "path": "article/0x2漏洞利用指南/SQL注入测试指南.md",
+      "hash": "17eb8bccca",
       "category": "0x2漏洞利用指南",
       "tags": [
         "安全",
@@ -34,6 +36,7 @@
     {
       "title": "Git",
       "path": "article/0x0计算机科学基础/Git.md",
+      "hash": "111a2ad547",
       "category": "0x0计算机科学基础",
       "tags": [
         "开发",
@@ -49,6 +52,7 @@
     {
       "title": "ADB",
       "path": "article/0x0计算机科学基础/ADB.md",
+      "hash": "aa71c02911",
       "category": "0x0计算机科学基础",
       "tags": [
         "Android"
@@ -62,6 +66,7 @@
     {
       "title": "操作系统基础-Linux",
       "path": "article/0x0计算机科学基础/操作系统基础-Linux.md",
+      "hash": "9d7e290ef9",
       "category": "0x0计算机科学基础",
       "tags": [
         "Linux",
@@ -77,6 +82,7 @@
     {
       "title": "OpenSSL使用指南",
       "path": "article/0x0计算机科学基础/OpenSSL使用指南.md",
+      "hash": "f632653434",
       "category": "0x0计算机科学基础",
       "tags": [
         "安全",
@@ -92,6 +98,7 @@
     {
       "title": "操作系统-网络通讯",
       "path": "article/0x0计算机科学基础/操作系统-网络通讯.md",
+      "hash": "0dfcc758a0",
       "category": "0x0计算机科学基础",
       "tags": [
         "网络",
@@ -107,6 +114,7 @@
     {
       "title": "常见问题与惯例",
       "path": "article/0x0计算机科学基础/常见问题与惯例.md",
+      "hash": "b48b0cd128",
       "category": "0x0计算机科学基础",
       "tags": [
         "开发",
@@ -122,6 +130,7 @@
     {
       "title": "可执行程序编译指南",
       "path": "article/0x0计算机科学基础/可执行程序编译指南.md",
+      "hash": "71886468b5",
       "category": "0x0计算机科学基础",
       "tags": [
         "开发",
@@ -137,6 +146,7 @@
     {
       "title": "脚本语言-vbs",
       "path": "article/0x0计算机科学基础/脚本语言-vbs.md",
+      "hash": "5c551d38ec",
       "category": "0x0计算机科学基础",
       "tags": [
         "脚本",
@@ -152,6 +162,7 @@
     {
       "title": "脚本语言-bat",
       "path": "article/0x0计算机科学基础/脚本语言-bat.md",
+      "hash": "0be75e3d1e",
       "category": "0x0计算机科学基础",
       "tags": [
         "开发",
@@ -167,6 +178,7 @@
     {
       "title": "小米电视去广告",
       "path": "article/0x0计算机科学基础/小米电视去广告.md",
+      "hash": "3330c6617a",
       "category": "0x0计算机科学基础",
       "tags": [
         "网络"
@@ -180,6 +192,7 @@
     {
       "title": "Adb & Android Studio",
       "path": "article/0x0计算机科学基础/Adb & Android Studio.md",
+      "hash": "6efbb8af5a",
       "category": "0x0计算机科学基础",
       "tags": [
         "Android",
@@ -194,6 +207,7 @@
     {
       "title": "WSL的使用指南",
       "path": "article/0x0计算机科学基础/WSL的使用指南.md",
+      "hash": "b27cfbfd22",
       "category": "0x0计算机科学基础",
       "tags": [
         "Linux",
@@ -209,6 +223,7 @@
     {
       "title": "雷电模拟器&adb",
       "path": "article/0x0计算机科学基础/雷电模拟器&adb.md",
+      "hash": "e4c6691ef7",
       "category": "0x0计算机科学基础",
       "tags": [
         "Android",
@@ -224,6 +239,7 @@
     {
       "title": "脚本语言-bash",
       "path": "article/0x0计算机科学基础/脚本语言-bash.md",
+      "hash": "b4398a5c14",
       "category": "0x0计算机科学基础",
       "tags": [
         "脚本",
@@ -239,6 +255,7 @@
     {
       "title": "常见加解密算法",
       "path": "article/0x0计算机科学基础/常见加解密算法.md",
+      "hash": "a6395d0a08",
       "category": "0x0计算机科学基础",
       "tags": [
         "安全",
@@ -254,6 +271,7 @@
     {
       "title": "docker-compose",
       "path": "article/0x0计算机科学基础/docker-compose.md",
+      "hash": "1dfb18cd6d",
       "category": "0x0计算机科学基础",
       "tags": [
         "Docker",
@@ -269,6 +287,7 @@
     {
       "title": "Docker使用及相关平台备忘",
       "path": "article/0x0计算机科学基础/Docker使用及相关平台备忘.md",
+      "hash": "43e586d4d8",
       "category": "0x0计算机科学基础",
       "tags": [
         "Docker",
@@ -284,6 +303,7 @@
     {
       "title": "Arch Linux安装",
       "path": "article/0x0计算机科学基础/Arch Linux安装.md",
+      "hash": "9fabe26d82",
       "category": "0x0计算机科学基础",
       "tags": [
         "Linux",
@@ -299,6 +319,7 @@
     {
       "title": "poc编写指南-yaml",
       "path": "article/0x0计算机科学基础/poc编写指南-yaml.md",
+      "hash": "2f6c193cc1",
       "category": "0x0计算机科学基础",
       "tags": [
         "安全",
@@ -314,6 +335,7 @@
     {
       "title": "脚本语言-powershell",
       "path": "article/0x0计算机科学基础/脚本语言-powershell.md",
+      "hash": "59600dac6b",
       "category": "0x0计算机科学基础",
       "tags": [
         "脚本",
@@ -329,6 +351,7 @@
     {
       "title": "操作系统基础-Windows",
       "path": "article/0x0计算机科学基础/操作系统基础-Windows.md",
+      "hash": "5ae6ee9d7d",
       "category": "0x0计算机科学基础",
       "tags": [
         "系统",
