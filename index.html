@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f8f9ff" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-8">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261205-9">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-8"></script>
+  <script defer src="static/js/blog.js?v=20261205-9"></script>
 </head>
 
 <body>
@@ -212,6 +212,10 @@ coding  docker    android
     <section class="view post-view" id="view-post" hidden>
       <div class="post-shell">
         <aside class="post-aside" aria-label="文章目录">
+          <a class="back-link" href="#/" data-back>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+            <span class="back-label">返回笔记</span>
+          </a>
           <nav class="toc" id="toc">
             <p class="toc-title">目录</p>
             <div id="tocList"></div>
@@ -219,10 +223,6 @@ coding  docker    android
         </aside>
 
         <article class="post-main">
-          <a class="back-link" href="#/" data-back>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
-            <span class="back-label">返回笔记</span>
-          </a>
           <header class="post-head">
             <div class="post-meta">
               <span class="chip" id="postCat">计算机科学基础</span>
