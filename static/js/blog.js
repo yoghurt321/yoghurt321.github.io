@@ -20,6 +20,8 @@
     postOrigin: 'home',
     homeScroll: 0,
     directoryScroll: 0,
+    lastScrollY: 0,
+    navHidden: false,
     pendingScroll: null,
     postToken: 0,
     tocButtons: [],
@@ -405,6 +407,8 @@
     state.view = 'post';
     state.postPath = path;
     state.pendingScroll = null;
+    state.lastScrollY = 0;
+    setNavHidden(false);
 
     const shown = swapView(() => activateView('post'));
     dom.progress.classList.add('on');
@@ -464,6 +468,7 @@
     state.view = 'directory';
     state.postPath = null;
     state.pendingScroll = null;
+    setNavHidden(false);
     dom.progress.classList.remove('on');
     document.title = '目录 · Yoghurt321';
     const updated = swapView(() => activateView('directory'));
@@ -479,6 +484,7 @@
     state.view = 'home';
     state.postPath = null;
     state.postToken += 1;
+    setNavHidden(false);
     dom.progress.classList.remove('on');
     document.title = 'Yoghurt321 · 折腾笔记';
     const target = state.pendingScroll;
@@ -1064,19 +1070,40 @@
   });
 
   /* ---------------- scroll effects ---------------- */
+  function setNavHidden(hidden) {
+    if (state.view !== 'post') hidden = false;
+    if (hidden === state.navHidden) return;
+    state.navHidden = hidden;
+    dom.nav.classList.toggle('nav-hidden', hidden);
+    dom.nav.inert = hidden;
+    if (hidden) dom.nav.setAttribute('aria-hidden', 'true');
+    else dom.nav.removeAttribute('aria-hidden');
+  }
+
   let ticking = false;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const y = window.scrollY;
+      const delta = y - state.lastScrollY;
       dom.nav?.classList.toggle('scrolled', y > 8);
       dom.toTop?.classList.toggle('show', y > 640);
-      if (state.view === 'post') updateReadingProgress();
+      if (state.view === 'post') {
+        if (y < 64 || delta < -6) setNavHidden(false);
+        else if (y > 140 && delta > 4 && !dom.nav.contains(document.activeElement)) setNavHidden(true);
+        updateReadingProgress();
+      } else if (state.navHidden) {
+        setNavHidden(false);
+      }
+      state.lastScrollY = y;
       ticking = false;
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('mousemove', (e) => {
+    if (state.view === 'post' && state.navHidden && e.clientY <= 16) setNavHidden(false);
+  }, { passive: true });
 
   const clearTocPin = () => { state.tocPin = null; };
   window.addEventListener('wheel', clearTocPin, { passive: true });
