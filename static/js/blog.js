@@ -23,6 +23,7 @@
     pendingScroll: null,
     postToken: 0,
     tocButtons: [],
+    tocNodes: [],
     headings: [],
     headingTops: [],
     postStart: 0,
@@ -409,6 +410,8 @@
     dom.readBar.style.transform = 'scaleX(0)';
     state.headings = [];
     state.headingTops = [];
+    state.tocNodes = [];
+    state.tocButtons = [];
     state.activeToc = -2;
     state.postStart = 0;
     state.postTotal = 1;
@@ -696,10 +699,82 @@
     });
   }
 
+  function setTocNodeOpen(node, open) {
+    node.open = open;
+    if (node.list) node.list.hidden = !open;
+    if (node.toggle) {
+      node.toggle.setAttribute('aria-expanded', String(open));
+      node.toggle.setAttribute('aria-label', `${open ? '收起' : '展开'} ${node.full} 的子目录`);
+    }
+  }
+
+  function refreshTocContext() {
+    if (!state.tocButtons.length) return null;
+    state.tocButtons.forEach((btn) => btn.classList.remove('context'));
+    if (state.activeToc < 0) return null;
+    const node = state.tocNodes[state.activeToc];
+    if (!node) return null;
+    let visible = node;
+    while (visible && visible.button.offsetParent === null) visible = visible.parent;
+    if (!visible) return null;
+    if (visible !== node) visible.button.classList.add('context');
+    return visible.button;
+  }
+
+  function renderTocNode(node) {
+    const item = document.createElement('li');
+    item.className = 'toc-node';
+    const row = document.createElement('div');
+    row.className = 'toc-row';
+    row.dataset.depth = String(node.depth);
+
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'toc-link';
+    link.dataset.target = node.target.id;
+    link.textContent = node.label;
+    link.title = node.full;
+    link.addEventListener('click', () => {
+      node.target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+    node.button = link;
+    row.appendChild(link);
+
+    if (node.children.length) {
+      const list = document.createElement('ul');
+      list.className = 'toc-children';
+      list.id = `toc-children-${node.index}`;
+      list.hidden = true;
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'toc-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', list.id);
+      toggle.setAttribute('aria-label', `展开 ${node.full} 的子目录`);
+      toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setTocNodeOpen(node, !node.open);
+        refreshTocContext();
+      });
+      row.appendChild(toggle);
+      node.list = list;
+      node.toggle = toggle;
+
+      item.append(row, list);
+      node.children.forEach((child) => list.appendChild(renderTocNode(child)));
+    } else {
+      item.appendChild(row);
+    }
+    return item;
+  }
+
   function buildToc(content) {
     const seen = new Set();
     state.headings = [];
     state.tocButtons = [];
+    state.tocNodes = [];
     dom.tocList.innerHTML = '';
 
     let targets = $$('h1, h2, h3, h4, h5, h6', content);
@@ -709,16 +784,18 @@
         p.parentElement === content && p.textContent.trim().length >= 2);
     }
 
-    const stack = [];
+    const roots = [];
+    const levelStack = [];
+    const nodeStack = [];
     targets.forEach((target) => {
       const full = target.textContent.replace(/\s+/g, ' ').trim();
       if (!full) return;
       let depth = 0;
       if (!paragraphFallback) {
         const level = Number(target.tagName.slice(1));
-        while (stack.length && stack[stack.length - 1] >= level) stack.pop();
-        depth = Math.min(stack.length, 3);
-        stack.push(level);
+        while (levelStack.length && levelStack[levelStack.length - 1] >= level) levelStack.pop();
+        depth = Math.min(levelStack.length, 3);
+        levelStack.push(level);
       }
       const id = target.id || slugify(full, seen);
       if (target.id) seen.add(id);
@@ -726,21 +803,39 @@
       const label = paragraphFallback && full.length > 34
         ? `${full.slice(0, 34).trimEnd()}…`
         : full;
-
+      const index = state.headings.length;
+      const node = {
+        target,
+        full,
+        label,
+        depth,
+        index,
+        children: [],
+        parent: null,
+        open: false,
+        list: null,
+        toggle: null,
+        button: null,
+      };
+      while (nodeStack.length && nodeStack[nodeStack.length - 1].depth >= depth) nodeStack.pop();
+      if (nodeStack.length) {
+        const parent = nodeStack[nodeStack.length - 1];
+        parent.children.push(node);
+        node.parent = parent;
+      } else {
+        roots.push(node);
+      }
+      nodeStack.push(node);
       state.headings.push(target);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.depth = String(depth);
-      btn.dataset.target = id;
-      btn.textContent = label;
-      btn.title = full;
-      btn.addEventListener('click', () => {
-        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      });
-      dom.tocList.appendChild(btn);
-      state.tocButtons.push(btn);
+      state.tocNodes.push(node);
     });
-    dom.toc.hidden = state.headings.length === 0;
+
+    const tree = document.createElement('ul');
+    tree.className = 'toc-tree';
+    roots.forEach((root) => tree.appendChild(renderTocNode(root)));
+    dom.tocList.appendChild(tree);
+    state.tocButtons = state.tocNodes.map((node) => node.button);
+    dom.toc.hidden = state.tocNodes.length === 0;
   }
 
   async function copyText(text) {
@@ -1001,11 +1096,11 @@
     if (current === state.activeToc) return;
     state.activeToc = current;
     state.tocButtons.forEach((btn, i) => btn.classList.toggle('active', i === current));
-    const activeBtn = state.tocButtons[current];
-    const aside = activeBtn?.closest('.post-aside');
-    if (activeBtn && aside) {
+    const visibleBtn = refreshTocContext();
+    const aside = visibleBtn?.closest('.post-aside');
+    if (visibleBtn && visibleBtn.offsetParent !== null && aside) {
       const box = aside.getBoundingClientRect();
-      const item = activeBtn.getBoundingClientRect();
+      const item = visibleBtn.getBoundingClientRect();
       if (item.top < box.top + 8) aside.scrollTop -= box.top + 8 - item.top;
       else if (item.bottom > box.bottom - 8) aside.scrollTop += item.bottom - box.bottom + 8;
     }
