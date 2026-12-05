@@ -207,14 +207,12 @@
           </h4>
           <div class="archive-links">
             ${month.items.map((article) => {
-              const day = (article.date || '').slice(8, 10) || '--';
+              const date = article.date || '';
               return `<a class="archive-link" href="${postHash(article.path)}">
-                <span class="archive-day">${esc(day)}</span>
                 <span class="archive-link-main">
                   <strong>${esc(article.title)}</strong>
-                  <span class="archive-link-meta">${esc(catLabel(article.category))} · ${article.minutes} min</span>
                 </span>
-                <span class="archive-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+                <time class="archive-date" datetime="${esc(date)}">${esc(date ? fmtDate(date) : '—')}</time>
               </a>`;
             }).join('')}
           </div>
