@@ -134,6 +134,19 @@
   color-scheme: light;
 }
 
+/* Article code keeps a light GitHub-like surface in the light theme.
+   The terminal card keeps the dark --code-* root values. */
+:root[data-theme="light"] .code-block {
+  --code-bg: #f6f8fa;
+  --code-surface: #eef1f4;
+  --code-fg: #1f2328;
+  --code-muted: #57606a;
+  --code-border: #d0d7de;
+  --code-key: #0550ae;
+  --code-str: #0a3069;
+  --code-ok: #116329;
+}
+
 /* ---------- reset ---------- */
 *,
 *::before,
@@ -165,8 +178,8 @@ input { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 h1, h2, h3, h4, p, dl, dd, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; }
-::selection { background: rgba(155, 203, 255, 0.32); color: var(--fg); }
-:root[data-theme="light"] ::selection { background: rgba(0, 99, 155, 0.22); }
+::selection { background: rgba(155, 203, 255, 0.4); color: var(--fg); }
+:root[data-theme="light"] ::selection { background: rgba(0, 99, 155, 0.28); }
 
 :focus-visible {
   outline: 3px solid var(--md-primary);
@@ -1051,8 +1064,8 @@ ul, ol { padding: 0; }
   margin-bottom: 14px;
   word-break: break-word;
 }
-.post-excerpt { color: var(--md-on-surface-variant); font-size: 1rem; line-height: 1.75; max-width: 64ch; }
-.post-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.post-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.post-empty { color: var(--md-on-surface-variant); font-size: 1rem; line-height: 1.75; }
 .post-tags .chip { cursor: default; }
 
 .post-status {
@@ -1101,9 +1114,11 @@ ul, ol { padding: 0; }
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 .prose a:hover { color: var(--md-primary); border-color: var(--md-primary); background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
-.prose ul, .prose ol { margin: 1.05em 0; padding-left: 1.5em; }
-.prose li { margin: 0.4em 0; }
+.prose ul, .prose ol { margin: 1.05em 0; padding-left: 1.6em; }
+.prose li { margin: 0.42em 0; padding-left: 0.1em; }
+.prose li > ul, .prose li > ol { margin: 0.35em 0 0.5em; }
 .prose li::marker { color: var(--md-primary); }
+.prose input[type="checkbox"] { margin: 0 0.5em 0 0; accent-color: var(--md-primary); vertical-align: -0.08em; }
 .prose hr { border: 0; height: 1px; margin: 2.4em 0; background: var(--md-outline-variant); }
 .prose img {
   display: block;
@@ -1146,14 +1161,16 @@ ul, ol { padding: 0; }
 
 .prose :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
-  padding: 0.15em 0.42em;
+  font-size: 0.84em;
+  padding: 0.14em 0.4em;
   border-radius: 6px;
   background: var(--md-surface-container-highest);
   border: 0;
   color: var(--md-on-surface);
   word-break: break-word;
 }
+.prose :not(pre) > code::selection { background: #264f78; color: #fff; }
+:root[data-theme="light"] .prose :not(pre) > code::selection { background: #b6d7ff; color: #1f2328; }
 .code-block {
   margin: 1.6em 0;
   border-radius: var(--shape-md);
@@ -1167,7 +1184,7 @@ ul, ol { padding: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 12px 8px 15px;
+  padding: 7px 11px 7px 14px;
   border-bottom: 1px solid var(--code-border);
   background: var(--code-surface);
 }
@@ -1189,15 +1206,19 @@ ul, ol { padding: 0; }
 .copy-btn.copied { color: var(--code-ok); }
 .code-block pre {
   margin: 0;
-  padding: 15px 17px 17px;
+  padding: 16px 18px 18px;
   overflow: auto;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.72;
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.75;
   color: var(--code-fg);
   tab-size: 4;
+  font-variant-ligatures: none;
 }
 .code-block pre code { font-family: inherit; background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+.code-block ::selection { background: #264f78; color: #ffffff; }
+:root[data-theme="light"] .code-block ::selection { background: #b6d7ff; color: #1f2328; }
 
 .table-wrap { margin: 1.6em 0; overflow-x: auto; border: 1px solid var(--md-outline-variant); border-radius: var(--shape-sm); }
 .prose table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 420px; }

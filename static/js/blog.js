@@ -47,7 +47,6 @@
     postCat: $('#postCat'),
     postDate: $('#postDate'),
     postTime: $('#postTime'),
-    postExcerpt: $('#postExcerpt'),
     postTags: $('#postTags'),
     postContent: $('#postContent'),
     postStatus: $('#postStatus'),
@@ -420,7 +419,6 @@
     dom.postCat.textContent = catLabel(article.category);
     dom.postDate.textContent = fmtDate(article.date);
     dom.postTime.textContent = `约 ${article.minutes} 分钟`;
-    dom.postExcerpt.textContent = article.excerpt || '';
     dom.postTags.innerHTML = (article.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
     dom.postContent.innerHTML = '';
     dom.tocList.innerHTML = '';
@@ -534,7 +532,7 @@
     buildToc(content);
 
     if (!content.textContent.trim()) {
-      content.innerHTML = '<p class="post-excerpt">这篇笔记还没有内容。</p>';
+      content.innerHTML = '<p class="post-empty">这篇笔记还没有内容。</p>';
     }
     maybeTypesetMath(markdown, content);
     measurePost();
