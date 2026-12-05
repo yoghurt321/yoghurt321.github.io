@@ -24,6 +24,7 @@
     postToken: 0,
     tocButtons: [],
     tocNodes: [],
+    tocPin: null,
     headings: [],
     headingTops: [],
     postStart: 0,
@@ -413,6 +414,7 @@
     state.tocNodes = [];
     state.tocButtons = [];
     state.activeToc = -2;
+    state.tocPin = null;
     state.postStart = 0;
     state.postTotal = 1;
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -452,6 +454,7 @@
 
   function openDirectory() {
     if (state.view === 'directory') return;
+    state.tocPin = null;
     if (dom.searchDialog?.open) closeSearch();
     if (dom.lightbox && !dom.lightbox.hidden) closeLightbox();
     const fromPost = state.view === 'post';
@@ -471,6 +474,7 @@
 
   function goHome() {
     if (dom.searchDialog?.open) closeSearch();
+    state.tocPin = null;
     if (dom.lightbox && !dom.lightbox.hidden) closeLightbox();
     state.view = 'home';
     state.postPath = null;
@@ -735,6 +739,8 @@
     link.textContent = node.label;
     link.title = node.full;
     link.addEventListener('click', () => {
+      state.tocPin = node.index;
+      updateReadingProgress();
       node.target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     });
     node.button = link;
@@ -1065,6 +1071,17 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  const clearTocPin = () => { state.tocPin = null; };
+  window.addEventListener('wheel', clearTocPin, { passive: true });
+  window.addEventListener('touchmove', clearTocPin, { passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#toc')) clearTocPin();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)
+      && !e.target.closest('input, textarea, [contenteditable="true"]')) clearTocPin();
+  });
+
   let measureTimer = 0;
   function scheduleMeasure() {
     clearTimeout(measureTimer);
@@ -1093,6 +1110,7 @@
       if (state.headingTops[i] <= y + offset) current = i;
       else break;
     }
+    if (state.tocPin !== null && state.headings[state.tocPin]) current = state.tocPin;
     if (current === state.activeToc) return;
     state.activeToc = current;
     state.tocButtons.forEach((btn, i) => btn.classList.toggle('active', i === current));
