@@ -79,34 +79,69 @@ wait 阻塞，直到一个或多个容器停止，然后打印它们的退出码
 --tlsverify 使用 TLS 并验证远程
 -v, --version 打印版本信息并退出
 ```
-### 安装
+## 安装
 ```
 apt install docker.io
 ```
-### 常用命令
+## 源配置
+```
+#/etc/docker/daemon.json
 
-#### 操作镜像
+{
+    "registry-mirrors" : [
+    	"https://docker.sunzishaokao.com",
+        "https://docker.xuanyuan.me/",
+        "https://docker.1ms.run",
+        "https://docker.1panel.live",
+        "https://hub.rat.dev",
+        "https://docker.wanpeng.top",
+        "https://doublezonline.cloud",
+        "https://docker.mrxn.net",
+        "https://docker.anyhub.us.kg",
+        "https://dislabaiot.xyz",
+        "https://docker.fxxk.dedyn.io",
+        "https://docker-mirror.aigc2d.com",
+        "https://hub-mirror.c.163.com",
+        "https://xxx.mirror.aliyuncs.com"
+  ]
+}
+```
+## 重载
+```
+systemctl restart docker
+systemctl daemon-reload
+```
+## 常用命令
+
+### 操作镜像
 
 ```
-#通过关键字查找镜像
+# 通过关键字查找镜像
 docker search hello-world
-#拉取镜像
+
+# 拉取镜像
 docker pull mcc0624/flask_ssti:last
-#查看本地镜像
+
+# 查看本地镜像
 docker images
-#在当前目录下创建一个名为image_name:tag的镜像，需要配置Dockerfile
+
+# 在当前目录下创建一个名为image_name:tag的镜像，需要配置Dockerfile
 docker build -t image_name:tag .
-#删除镜像
+
+# 删除镜像
 docker rmi <IMAGE ID>
-#将镜像保存到本地文件
+
+# 将镜像保存到本地文件
 docker save mirage_ubuntu:v1 > mirage.tar
-#从本地文件释放镜像
+
+# 从本地文件释放镜像
 docker load -i mirage.tar
-#查看镜像的详细配置内容
+
+# 查看镜像的详细配置内容
 docker inspect ubuntu
 ```
 
-#### 操作容器
+### 操作容器
 
 ```
 # 查看所有容器(启动还是停止的容器)
@@ -130,9 +165,8 @@ docker exec -it <CONTAINER ID or NAME> sh
 # 删除容器
 docker rm <CONTAINER ID>
 
-#运行容器
+# 运行容器
 docker run -p 18022:22 -p 18080:80 -it <IMAGE> bash -c '/etc/rc.local; /bin/bash'
-
 -p 18022:22/-p 18080:80：将18022和18080分别映射到内部端口22和80
 -i：交互式模式
 -d：后台启动
@@ -140,11 +174,10 @@ docker run -p 18022:22 -p 18080:80 -it <IMAGE> bash -c '/etc/rc.local; /bin/bash
 -d：表示以守护进程模式运行容器，容器会在后台运行
 --name ubuntu：为容器设置一个名称ubuntu
 bash -c '/etc/rc.local; /bin/bash'：容器启动后执行的命令
+--rm：当容器退出(停止运行)后，自动删除该容器的文件系统
 ```
-
-##### 备份
-##### 标准备份
-1. 保存源码（包含 `docker-compose.yml`、`docker-compose.windows.yml`、`.env`等等)
+#### 备份操作1-标准备份
+1. 保存源码（包含 `docker-compose.yml`、`docker-compose.windows.yml`、`.env`的文件夹)
 2. 备份数据卷
 ```
 # 备份 PostgreSQL 数据库卷
@@ -152,92 +185,61 @@ docker run --rm -v pojun-main_pgdata:/data -v D:\Pojun-backup:/backup alpine tar
 # 备份pojun主数据卷
 docker run --rm -v pojun-main_pojun-data:/data -v D:\Pojun-backup:/backup alpine tar czf /backup/pojun-data-backup.tar.gz -C /data .
 
-
 ```
-##### 重新打包镜像
+#### 备份操作2-重新打包镜像
 适用于“容器里手动改了很多代码，或者 `Dockerfile` 里的基础镜像已经找不到了”的情况
 ```
-1、#将一个正在运行的或已停止的容器的当前状态（包括所有文件、配置和数据）打包成一个新的镜像
+# 1、将一个正在运行的或已停止的容器的当前状态（包括所有文件、配置和数据）打包成一个新的镜像
 docker commit my_db my_db_image:v1.0
 my_db：容器名称
 my_db_image：新镜像起的名字
 v1.0：新镜像的标签
-2、#将镜像保存到本地文件
+# 2、将镜像保存到本地文件
 docker save mirage_ubuntu:v1 > mirage.tar
 
 # 导入新镜像
 docker load mirage.tar
 ```
 
-##### 查看容器的运行日志
+#### 查看容器的运行日志
 
 ```
+# 打印日志
 docker logs <CONTAINER ID>
 
-#实时跟踪并显示时间戳
+# 实时跟踪并显示时间戳
 docker logs -ft <CONTAINER ID>
 ```
 
-#### 外部配置
+### 外部配置
 
 ```
-#复制宿主机文件到容器内
+# 复制宿主机文件到容器内
 docker cp cdk_linux_amd64 escape:/exp
 ```
 
 ```
-#创建一个名为 postgres-volume 的 Docker 卷
+# 创建一个名为 postgres-volume 的 Docker 卷
 docker volume create postgres-volume
 
-#功能
+# 功能
 例如，如果你正在运行一个 PostgreSQL 数据库容器，你可以将 postgres-volume 卷挂载到容器的 /var/lib/postgresql/data 目录（这是 PostgreSQL 数据库的默认数据目录）。这样，即使容器被删除或重新启动，存储在该卷中的数据仍然会被保留，因为数据实际上是存储在宿主机的文件系统中的。
 docker run --name my-postgres -v postgres-volume:/var/lib/postgresql/data -e POSTGRES_PASSWORD=mysecretpassword -d postgres
 
 -v postgres-volume:/var/lib/postgresql/data：将 postgres-volume 卷挂载到容器的 /var/lib/postgresql/data 目录
 -e POSTGRES_PASSWORD=mysecretpassword：设置 PostgreSQL 数据库的密码环境变量
 ```
-
+### 操作数据卷
 ```
-#查看所有数据卷
+# 查看所有数据卷
 docker volume ls
-#删除指定数据卷
+# 删除指定数据卷
 docker volume rm <数据卷名称>
-#删除所有当前没有被任何容器使用的本地数据卷
+# 删除所有当前没有被任何容器使用的本地数据卷
 docker volume prune
 ```
 
-### 源配置
-
-```
-#/etc/docker/daemon.json
-
-{
-    "registry-mirrors" : [
-    	"https://docker.sunzishaokao.com",
-        "https://docker.xuanyuan.me/",
-        "https://docker.1ms.run",
-        "https://docker.1panel.live",
-        "https://hub.rat.dev",
-        "https://docker.wanpeng.top",
-        "https://doublezonline.cloud",
-        "https://docker.mrxn.net",
-        "https://docker.anyhub.us.kg",
-        "https://dislabaiot.xyz",
-        "https://docker.fxxk.dedyn.io",
-        "https://docker-mirror.aigc2d.com",
-        "https://hub-mirror.c.163.com",
-        "https://xxx.mirror.aliyuncs.com"
-  ]
-}
-```
-
-### 重载
-
-```
-systemctl restart docker
-systemctl daemon-reload
-```
-### docker-compose
+### compose
 
 > [!NOTE] compose有两个版本
 > - **`docker-compose`（带横杠）**：这是 Compose V1 的原始命令。它最初用 Python 编写，是一个独立的工具。[](https://docs.docker.com/compose/support-and-feedback/faq.md#1)
@@ -304,31 +306,23 @@ Docker自带，无需额外安装
   up                 创建并启动容器
   version            显示 Docker-Compose 版本信息
 ```
-
 #### 常用命令
-
 ```
-#启动容器
+# 启动容器
 docker-compose up -d
-```
+-d：后台启动
 
-```
-#关闭容器
+# 关闭容器
 docker-compose stop
 ```
 
-
-### 环境部署备忘
-
-#### HFish
-
+## 环境部署备忘
+### HFish
 ```
-#运行HFish（全部复制，粘贴，执行即可）
+# 运行HFish（全部复制，粘贴，执行即可）
 docker run -itd --name hfish -v /usr/share/hfish:/usr/share/hfish --network host --privileged=true threatbook/hfish-server:latest
-```
 
-```
-#后续更新
+# 后续更新
 docker run -d    \
  --name watchtower \
  --restart unless-stopped \
@@ -339,38 +333,30 @@ docker run -d    \
   --cleanup  \
   hfish \
   --interval 3600
-```
 
-```
+# 
 登陆地址：https://[server]:4433/web/
 初始用户名：admin
 初始密码：HFish2021
 ```
-
-#### CTFwiki
-
+### CTFwiki
 ```
 docker run -d --name=ctf-wiki -p 4100:80 ctfwiki/ctf-wiki
 ```
-
 本地没有镜像的话 docker 会自动到 registry仓库中去找
 
-#### phpmyadmin
-
+### phpmyadmin
 ```
 docker run --name pma -dit -e PMA_HOST=192.168.20.46 -e PMA_PORT=49153 -e PMA_USER和PMA_PASSWORD=123456 -P phpmyadmin
 ```
 
-#### nginx反代知识星球
-
+### nginx反代知识星球
 ```
 docker run  --name zsxq -d -e YOUR_ACCESS_TOKEN="xxxxx" -e YOUR_IP_OR_DOMAIN="xx.xx.xx.xx:9090" -p 9090:80 zgao/zsxq
 ```
 
-#### leishianquan/awvs-nessus
-
+### leishianquan/awvs-nessus
 注意：该镜像大小有10-20G左右，拉取前要预留好空间
-
 ```
 docker pull leishianquan/awvs-nessus:v1
 docker run -it -d -p 3443:3443 -p 8834:8834 leishianquan/awvs-nessus:v1
@@ -389,23 +375,17 @@ https://your-ip:3443/
 leishi@leshi.com:Leishi123
 ```
 
-#### MySQL
-
-版本：5.7
-
+### MySQL(5.7)
 ```
+# 启动
 sudo docker run --name mysql-server -e MYSQL_ROOT_PASSWORD=123456 -p 3306:3306  mysql:5.7
-```
 
-```
-#导入 sql 文件
+# 导入 sql 文件
 sudo docker cp /tmp/apikiller.sql bteye-mysql:/tmp/apikiller.sql
 sudo docker exec -it mysql-server mysql -uroot -p123456
 source /tmp/apikiller.sql
 ```
-
-#### postgresql
-
+### postgresql
 ```
 docker pull postgres:latest
 docker volume create postgres-volume
