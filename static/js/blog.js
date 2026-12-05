@@ -700,24 +700,47 @@
     const seen = new Set();
     state.headings = [];
     state.tocButtons = [];
-    const heads = $$('h2, h3', content);
     dom.tocList.innerHTML = '';
-    heads.forEach((h) => {
-      const id = slugify(h.textContent, seen);
-      h.id = id;
-      state.headings.push(h);
+
+    let targets = $$('h1, h2, h3, h4, h5, h6', content);
+    const paragraphFallback = targets.length === 0;
+    if (paragraphFallback) {
+      targets = $$('p', content).filter((p) =>
+        p.parentElement === content && p.textContent.trim().length >= 2);
+    }
+
+    const stack = [];
+    targets.forEach((target) => {
+      const full = target.textContent.replace(/\s+/g, ' ').trim();
+      if (!full) return;
+      let depth = 0;
+      if (!paragraphFallback) {
+        const level = Number(target.tagName.slice(1));
+        while (stack.length && stack[stack.length - 1] >= level) stack.pop();
+        depth = Math.min(stack.length, 3);
+        stack.push(level);
+      }
+      const id = target.id || slugify(full, seen);
+      if (target.id) seen.add(id);
+      target.id = id;
+      const label = paragraphFallback && full.length > 34
+        ? `${full.slice(0, 34).trimEnd()}…`
+        : full;
+
+      state.headings.push(target);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = h.tagName === 'H3' ? 'lvl-3' : 'lvl-2';
-      btn.textContent = h.textContent;
+      btn.dataset.depth = String(depth);
       btn.dataset.target = id;
+      btn.textContent = label;
+      btn.title = full;
       btn.addEventListener('click', () => {
-        h.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       });
       dom.tocList.appendChild(btn);
       state.tocButtons.push(btn);
     });
-    dom.toc.hidden = heads.length === 0;
+    dom.toc.hidden = state.headings.length === 0;
   }
 
   async function copyText(text) {
@@ -978,6 +1001,14 @@
     if (current === state.activeToc) return;
     state.activeToc = current;
     state.tocButtons.forEach((btn, i) => btn.classList.toggle('active', i === current));
+    const activeBtn = state.tocButtons[current];
+    const aside = activeBtn?.closest('.post-aside');
+    if (activeBtn && aside) {
+      const box = aside.getBoundingClientRect();
+      const item = activeBtn.getBoundingClientRect();
+      if (item.top < box.top + 8) aside.scrollTop -= box.top + 8 - item.top;
+      else if (item.bottom > box.bottom - 8) aside.scrollTop += item.bottom - box.bottom + 8;
+    }
   }
 
   window.addEventListener('resize', scheduleMeasure, { passive: true });
