@@ -79,13 +79,10 @@ wait 阻塞，直到一个或多个容器停止，然后打印它们的退出码
 --tlsverify 使用 TLS 并验证远程
 -v, --version 打印版本信息并退出
 ```
-
 ### 安装
-
 ```
 apt install docker.io
 ```
-
 ### 常用命令
 
 #### 操作镜像
@@ -112,21 +109,29 @@ docker inspect ubuntu
 #### 操作容器
 
 ```
-#查看所有容器
+# 查看所有容器(启动还是停止的容器)
 docker ps -a
-#关闭容器
-docer stop <CONTAINER ID>
-#开启容器
-docker start <CONTAINER ID>
-#进入正在运行的容器
-docker exec -it <CONTAINER ID or NAME> sh
-#删除容器
-docker rm <CONTAINER ID>
-```
 
-```
+# 关闭容器(删除容器前需要停止容器的运行)
+docer stop <CONTAINER ID>
+
+# 启动容器
+docker start <CONTAINER ID>
+
+# 启动容器并可交互(适用于创建时使用了-t参数的容器)
+docker start -ai <CONTAINER ID/NAMES>
+适用的地方：
+排障看日志：一个容器因为报错停止了，你想直接看它死前输出了什么，用 docker start -ai <ID> 跑一下，看懂了报错，再敲 Ctrl + C 或者 exit 让它彻底停掉。
+非交互式的一次性任务：比如跑个临时脚本，用 -a 直接看输出，跑完自动退出，不用管后台。
+
+# 进入正在运行的容器
+docker exec -it <CONTAINER ID or NAME> sh
+
+# 删除容器
+docker rm <CONTAINER ID>
+
 #运行容器
-docker run -p 18022:22 -p 18080:80 -i -t mcc0624/flask_ssti:last bash -c '/etc/rc.local; /bin/bash'
+docker run -p 18022:22 -p 18080:80 -it <IMAGE> bash -c '/etc/rc.local; /bin/bash'
 
 -p 18022:22/-p 18080:80：将18022和18080分别映射到内部端口22和80
 -i：交互式模式
@@ -134,10 +139,23 @@ docker run -p 18022:22 -p 18080:80 -i -t mcc0624/flask_ssti:last bash -c '/etc/r
 -t：分配一个伪终端（TTY），通常与 -i 一起使用，以便在容器内运行交互式shell
 -d：表示以守护进程模式运行容器，容器会在后台运行
 --name ubuntu：为容器设置一个名称ubuntu
+bash -c '/etc/rc.local; /bin/bash'：容器启动后执行的命令
 ```
 
-##### 打包一个已经运行并修改过的容器
+##### 备份
+##### 标准备份
+1. 保存源码（包含 `docker-compose.yml`、`docker-compose.windows.yml`、`.env`等等)
+2. 备份数据卷
+```
+# 备份 PostgreSQL 数据库卷
+docker run --rm -v pojun-main_pgdata:/data -v D:\Pojun-backup:/backup alpine tar czf /backup/pgdata-backup.tar.gz -C /data .
+# 备份pojun主数据卷
+docker run --rm -v pojun-main_pojun-data:/data -v D:\Pojun-backup:/backup alpine tar czf /backup/pojun-data-backup.tar.gz -C /data .
 
+
+```
+##### 重新打包镜像
+适用于“容器里手动改了很多代码，或者 `Dockerfile` 里的基础镜像已经找不到了”的情况
 ```
 1、#将一个正在运行的或已停止的容器的当前状态（包括所有文件、配置和数据）打包成一个新的镜像
 docker commit my_db my_db_image:v1.0
@@ -146,6 +164,9 @@ my_db_image：新镜像起的名字
 v1.0：新镜像的标签
 2、#将镜像保存到本地文件
 docker save mirage_ubuntu:v1 > mirage.tar
+
+# 导入新镜像
+docker load mirage.tar
 ```
 
 ##### 查看容器的运行日志
@@ -216,6 +237,86 @@ docker volume prune
 systemctl restart docker
 systemctl daemon-reload
 ```
+### docker-compose
+
+> [!NOTE] compose有两个版本
+> - **`docker-compose`（带横杠）**：这是 Compose V1 的原始命令。它最初用 Python 编写，是一个独立的工具。[](https://docs.docker.com/compose/support-and-feedback/faq.md#1)
+> - **`docker compose`（带空格）**：这是 Compose V2 及后续版本的标准命令。从 V2 开始，它被集成到了 Docker CLI 中，用 Go 重写，不再是一个独立的二进制文件。
+#### 安装
+```
+# compose V1
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+
+# compose V2
+Docker自带，无需额外安装
+```
+
+```
+使用 Docker 定义和运行多容器应用程序。
+
+用法：
+  docker-compose [-f <参数>...] [选项] [命令] [参数...]
+  docker-compose -h|--help
+
+选项：
+  -f, --file 文件            指定替代的 compose 文件（默认：docker-compose.yml）
+  -p, --project-name 名称    指定替代的项目名称（默认：目录名称）
+  --verbose                   显示更多输出
+  --no-ansi                   不打印 ANSI 控制字符
+  -v, --version               打印版本并退出
+  -H, --host 主机             连接到守护进程套接字
+
+  --tls                       使用 TLS；由 --tlsverify 暗示
+  --tlscacert CA 路径         只信任由这个 CA 签名的证书
+  --tlscert 客户端证书路径     TLS 证书文件的路径
+  --tlskey TLS 密钥路径         TLS 密钥文件的路径
+  --tlsverify                 使用 TLS 并验证远程
+  --skip-hostname-check       不要检查守护进程的主机名是否与客户端证书中指定的名称相符
+                              （例如，如果您的 Docker 主机是一个 IP 地址）
+  --project-directory 路径      指定替代的工作目录
+                              （默认：Compose 文件的路径）
+
+命令：
+  build              构建或重建服务
+  bundle             从 Compose 文件生成 Docker 包
+  config             验证并查看 Compose 文件
+  create             创建服务
+  down               停止并移除容器、网络、镜像和卷
+  events             从容器接收实时事件
+  exec               在运行中的容器中执行命令
+  help               获取命令的帮助
+  images             列出镜像
+  kill               杀死容器
+  logs               查看容器的输出
+  pause              暂停服务
+  port               打印端口绑定的公共端口
+  ps                 列出容器
+  pull               拉取服务镜像
+  push               推送服务镜像
+  restart            重启服务
+  rm                 移除已停止的容器
+  run                运行一次性命令
+  scale             为服务设置容器数量
+  start             启动服务
+  stop               停止服务
+  top                显示正在运行的进程
+  unpause           取消暂停服务
+  up                 创建并启动容器
+  version            显示 Docker-Compose 版本信息
+```
+
+#### 常用命令
+
+```
+#启动容器
+docker-compose up -d
+```
+
+```
+#关闭容器
+docker-compose stop
+```
+
 
 ### 环境部署备忘
 
