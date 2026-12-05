@@ -792,7 +792,15 @@
 
   function setTocNodeOpen(node, open) {
     node.open = open;
-    if (node.list) node.list.hidden = !open;
+    if (node.list) {
+      if (open) {
+        Array.from(node.list.children).forEach((child, i) => {
+          child.style.setProperty('--i', String(Math.min(i, 10)));
+        });
+      }
+      node.list.hidden = !open;
+      node.list.classList.toggle('toc-open', open);
+    }
     if (node.toggle) {
       node.toggle.setAttribute('aria-expanded', String(open));
       node.toggle.setAttribute('aria-label', `${open ? '收起' : '展开'} ${node.full} 的子目录`);
