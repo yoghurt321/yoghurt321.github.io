@@ -1010,8 +1010,8 @@ ul, ol { padding: 0; }
   max-width: var(--max);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 220px minmax(0, 760px);
-  gap: 56px;
+  grid-template-columns: 232px minmax(0, 760px);
+  gap: 48px;
   justify-content: center;
 }
 .post-aside { position: sticky; top: 100px; align-self: start; max-height: calc(100vh - 122px); overflow: auto; padding-right: 4px; }
@@ -1030,49 +1030,61 @@ ul, ol { padding: 0; }
 .back-link:hover { color: var(--md-primary); background: var(--md-surface-container-high); gap: 10px; }
 .back-link.bottom { margin-top: 40px; }
 .toc { margin-top: 22px; }
-.toc-title { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.16em; color: var(--md-outline); margin-bottom: 8px; padding-left: 8px; }
+.toc-title { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.16em; color: var(--md-outline); margin-bottom: 8px; padding-left: 8px; }
 .toc-tree,
 .toc-children { list-style: none; margin: 0; padding: 0; }
 .toc-children { margin-left: 10px; padding-left: 4px; border-left: 1px solid var(--md-outline-variant); }
 .toc-node { margin: 0; }
-.toc-row { display: flex; align-items: center; gap: 2px; }
+.toc-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--shape-xs);
+  transition: background 0.15s ease;
+}
+.toc-row:hover { background: var(--md-surface-container-high); }
+.toc-row.active { background: var(--md-secondary-container); }
+.toc-row.context { background: var(--md-primary-container); }
 .toc-link {
   flex: 1;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 7px 4px 7px 9px;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   line-height: 1.45;
   text-align: left;
   color: var(--md-on-surface-variant);
   border: 0;
   border-radius: var(--shape-xs);
+  background: transparent;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease;
 }
 .toc-row[data-depth="0"] .toc-link { color: var(--md-on-surface); font-weight: 600; }
-.toc-row[data-depth="1"] .toc-link { font-size: 0.76rem; }
-.toc-row[data-depth="2"] .toc-link { font-size: 0.73rem; color: var(--md-outline); }
-.toc-row[data-depth="3"] .toc-link { font-size: 0.7rem; color: var(--md-outline); }
-.toc-link:hover { color: var(--fg); background: var(--md-surface-container-high); }
-.toc-link.active { color: var(--md-on-secondary-container); background: var(--md-secondary-container); }
-#tocList .toc-link.context { color: var(--md-on-primary-container); background: var(--md-primary-container); }
+.toc-row[data-depth="1"] .toc-link { font-size: 0.82rem; }
+.toc-row[data-depth="2"] .toc-link { font-size: 0.79rem; color: var(--md-outline); }
+.toc-row[data-depth="3"] .toc-link { font-size: 0.76rem; color: var(--md-outline); }
+.toc-row.active .toc-link { color: var(--md-on-secondary-container); }
+.toc-row.context .toc-link { color: var(--md-on-primary-container); }
 .toc-toggle {
   flex: none;
   display: grid;
   place-items: center;
   width: 24px; height: 24px;
+  margin-right: 3px;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--md-outline);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease;
 }
-.toc-toggle:hover { color: var(--md-on-surface); background: var(--md-surface-container-high); }
+.toc-row.active .toc-toggle { color: var(--md-on-secondary-container); }
+.toc-row.context .toc-toggle { color: var(--md-on-primary-container); }
+.toc-toggle:hover { color: var(--md-on-surface); }
 .toc-toggle svg {
-  width: 14px; height: 14px;
+  width: 15px; height: 15px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -1421,7 +1433,7 @@ kbd {
   .hero { gap: 36px; padding-top: 136px; }
   .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .post-shell { grid-template-columns: 190px minmax(0, 720px); gap: 40px; }
+  .post-shell { grid-template-columns: 210px minmax(0, 720px); gap: 40px; }
 }
 
 @media (max-width: 860px) {

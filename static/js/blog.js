@@ -714,14 +714,20 @@
 
   function refreshTocContext() {
     if (!state.tocButtons.length) return null;
-    state.tocButtons.forEach((btn) => btn.classList.remove('context'));
+    state.tocButtons.forEach((btn) => {
+      btn.classList.remove('context');
+      btn.closest('.toc-row')?.classList.remove('context');
+    });
     if (state.activeToc < 0) return null;
     const node = state.tocNodes[state.activeToc];
     if (!node) return null;
     let visible = node;
     while (visible && visible.button.offsetParent === null) visible = visible.parent;
     if (!visible) return null;
-    if (visible !== node) visible.button.classList.add('context');
+    if (visible !== node) {
+      visible.button.classList.add('context');
+      visible.button.closest('.toc-row')?.classList.add('context');
+    }
     return visible.button;
   }
 
@@ -739,6 +745,7 @@
     link.textContent = node.label;
     link.title = node.full;
     link.addEventListener('click', () => {
+      if (node.children.length && !node.open) setTocNodeOpen(node, true);
       state.tocPin = node.index;
       updateReadingProgress();
       node.target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -1113,7 +1120,11 @@
     if (state.tocPin !== null && state.headings[state.tocPin]) current = state.tocPin;
     if (current === state.activeToc) return;
     state.activeToc = current;
-    state.tocButtons.forEach((btn, i) => btn.classList.toggle('active', i === current));
+    state.tocButtons.forEach((btn, i) => {
+      const active = i === current;
+      btn.classList.toggle('active', active);
+      btn.closest('.toc-row')?.classList.toggle('active', active);
+    });
     const visibleBtn = refreshTocContext();
     const aside = visibleBtn?.closest('.post-aside');
     if (visibleBtn && visibleBtn.offsetParent !== null && aside) {
