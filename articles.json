@@ -275,11 +275,11 @@
         "系统",
         "网络"
       ],
-      "excerpt": "Docker的常见用法及项目的安装备忘录 本地没有镜像的话 docker 会自动到 registry仓库中去找 注意：该镜像大小有10-20G左右，拉取前要预留好空间",
+      "excerpt": "Docker的常见用法及项目的安装备忘录 docker-compose（带横杠）：这是 Compose V1 的原始命令。它最初用 Python 编写，是一个独立的工具。[](https://docs.docker.com/compose/support-and-feedback/faq.md…",
       "cover": "",
       "date": "2026-05-31",
       "minutes": 1,
-      "chars": 127
+      "chars": 281
     },
     {
       "title": "Arch Linux安装",
