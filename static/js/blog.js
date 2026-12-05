@@ -14,12 +14,14 @@
     categories: [],
     filtered: [],
     activeTag: '全部',
+    categoryTag: '全部',
     query: '',
     view: 'home',
     postPath: null,
     postOrigin: 'home',
     homeScroll: 0,
     directoryScroll: 0,
+    categoryScroll: 0,
     pendingScroll: null,
     postToken: 0,
     tocButtons: [],
@@ -44,6 +46,13 @@
     dirSections: $('#dirSections'),
     dirTotalCats: $('#dirTotalCats'),
     dirTotalNotes: $('#dirTotalNotes'),
+    categories: $('#view-categories'),
+    categoryGrid: $('#categoryGrid'),
+    categoryTags: $('#categoryTags'),
+    categoryTotalTags: $('#categoryTotalTags'),
+    categoryTotalNotes: $('#categoryTotalNotes'),
+    categoryResultTitle: $('#categoryResultTitle'),
+    categoryResultCount: $('#categoryResultCount'),
     post: $('#view-post'),
     postTitle: $('#postTitle'),
     postCat: $('#postCat'),
@@ -136,6 +145,7 @@
       state.articles = Array.isArray(data.articles) ? data.articles : [];
       state.categories = buildCategories();
       renderDirectoryPage();
+      renderCategoriesPage();
       initHome();
       renderTopics();
       route();
@@ -240,12 +250,15 @@
 
   function updateBackLinks() {
     const toDirectory = state.postOrigin === 'directory';
+    const toCategories = state.postOrigin === 'categories';
     $$('[data-back]').forEach((link) => {
-      link.setAttribute('href', toDirectory ? '#/dir' : '#/');
+      const bottom = link.classList.contains('bottom');
+      link.setAttribute('href', toDirectory ? '#/dir' : (toCategories ? '#/categories' : '#/'));
       const label = link.querySelector('.back-label');
-      if (label) label.textContent = toDirectory
-        ? '返回目录'
-        : (link.classList.contains('bottom') ? '返回全部笔记' : '返回笔记');
+      if (!label) return;
+      if (toDirectory) label.textContent = '返回目录';
+      else if (toCategories) label.textContent = bottom ? '返回全部分类' : '返回分类';
+      else label.textContent = bottom ? '返回全部笔记' : '返回笔记';
     });
   }
 
@@ -265,6 +278,44 @@
         ${esc(tag)}<span class="n">${n}</span>
       </button>`).join('');
   }
+
+  function renderCategoriesPage() {
+    if (!dom.categoryTags || !dom.categoryGrid) return;
+    const counts = tagCounts();
+    if (state.categoryTag !== '全部' && !counts.has(state.categoryTag)) state.categoryTag = '全部';
+    if (dom.categoryTotalTags) dom.categoryTotalTags.textContent = counts.size;
+    if (dom.categoryTotalNotes) dom.categoryTotalNotes.textContent = state.articles.length;
+    const items = [['全部', state.articles.length], ...counts.entries()];
+    dom.categoryTags.innerHTML = items.map(([tag, n]) => `
+      <button class="chip-btn${tag === state.categoryTag ? ' active' : ''}" type="button" data-tag="${esc(tag)}" aria-pressed="${tag === state.categoryTag}">
+        ${esc(tag)}<span class="n">${n}</span>
+      </button>`).join('');
+    selectCategoryTag(state.categoryTag);
+  }
+
+  function selectCategoryTag(tag) {
+    if (!dom.categoryGrid) return;
+    state.categoryTag = tag;
+    const list = tag === '全部'
+      ? state.articles
+      : state.articles.filter((article) => (article.tags || []).includes(tag));
+    $$('.chip-btn', dom.categoryTags).forEach((btn) => {
+      const active = btn.dataset.tag === tag;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if (dom.categoryResultTitle) {
+      dom.categoryResultTitle.textContent = tag === '全部' ? '全部笔记' : `${tag} 相关笔记`;
+    }
+    if (dom.categoryResultCount) dom.categoryResultCount.textContent = `${list.length} 篇`;
+    renderCards(list, dom.categoryGrid);
+  }
+
+  dom.categoryTags?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    selectCategoryTag(btn.dataset.tag);
+  });
 
   function matches(article) {
     if (state.activeTag !== '全部' && !(article.tags || []).includes(state.activeTag)) return false;
@@ -303,9 +354,9 @@
     </div>`;
   }
 
-  function renderCards(list) {
-    if (!dom.grid) return;
-    dom.grid.innerHTML = list.map((article, i) => `
+  function renderCards(list, target = dom.grid) {
+    if (!target) return;
+    target.innerHTML = list.map((article, i) => `
       <a class="card" href="${postHash(article.path)}">
         ${coverMarkup(article, i)}
         <div class="card-body">
@@ -365,6 +416,10 @@
       openDirectory();
       return;
     }
+    if (hash === '#/categories' || hash === '#/category') {
+      openCategories();
+      return;
+    }
     if (state.view !== 'home') goHome();
   }
 
@@ -372,11 +427,14 @@
     dom.home.hidden = view !== 'home';
     dom.post.hidden = view !== 'post';
     dom.directory.hidden = view !== 'directory';
-    const active = view === 'directory';
-    $$('[data-route="directory"]').forEach((link) => {
-      link.classList.toggle('active', active);
-      if (active) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
+    dom.categories.hidden = view !== 'categories';
+    ['directory', 'categories'].forEach((routeName) => {
+      const active = view === routeName;
+      $$(`[data-route="${routeName}"]`).forEach((link) => {
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
     });
   }
 
@@ -401,7 +459,10 @@
     }
     if (state.view === 'home') state.homeScroll = window.scrollY;
     else if (state.view === 'directory') state.directoryScroll = window.scrollY;
-    if (state.view !== 'post') state.postOrigin = state.view === 'directory' ? 'directory' : 'home';
+    else if (state.view === 'categories') state.categoryScroll = window.scrollY;
+    if (state.view !== 'post') {
+      state.postOrigin = ['directory', 'categories'].includes(state.view) ? state.view : 'home';
+    }
     state.view = 'post';
     state.postPath = path;
     state.pendingScroll = null;
@@ -467,6 +528,32 @@
     dom.progress.classList.remove('on');
     document.title = '目录 · Yoghurt321';
     const updated = swapView(() => activateView('directory'));
+    Promise.resolve(updated).then(() => requestAnimationFrame(() => {
+      window.scrollTo({ top: restore || 0, behavior: 'auto' });
+    }));
+  }
+
+  function openCategories() {
+    if (state.view === 'categories') {
+      selectCategoryTag(state.categoryTag);
+      return;
+    }
+    state.tocPin = null;
+    if (dom.searchDialog?.open) closeSearch();
+    if (dom.lightbox && !dom.lightbox.hidden) closeLightbox();
+    const fromPost = state.view === 'post';
+    const returningToCategory = fromPost && state.postOrigin === 'categories';
+    if (state.view === 'home') state.homeScroll = window.scrollY;
+    if (fromPost) state.postToken += 1;
+    if (!returningToCategory) state.categoryTag = '全部';
+    const restore = returningToCategory ? state.categoryScroll : 0;
+    state.view = 'categories';
+    state.postPath = null;
+    state.pendingScroll = null;
+    dom.progress.classList.remove('on');
+    document.title = '分类 · Yoghurt321';
+    selectCategoryTag(state.categoryTag);
+    const updated = swapView(() => activateView('categories'));
     Promise.resolve(updated).then(() => requestAnimationFrame(() => {
       window.scrollTo({ top: restore || 0, behavior: 'auto' });
     }));

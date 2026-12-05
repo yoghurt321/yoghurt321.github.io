@@ -32,8 +32,9 @@ python tools/generate_articles.py
 标签按关键词自动匹配。目录页读取 `article/` 的一级子目录作为大类，文章放在哪个
 文件夹就归到哪个大类，无需手工维护。大类默认收起，点击展开文章列表，并且同一
 时间只展开一个大类，避免文章多了以后页面过长。生成脚本会保留已有文章的日期，因此 CI
-检出不会把全部文章日期改成当天；新文章的日期取首次生成时间。想调整标签规则，
-修改 `tools/generate_articles.py` 中的 `TAG_RULES`。
+检出不会把全部文章日期改成当天；新文章的日期取首次生成时间。分类页按文章标签汇总
+全部笔记，点击标签即可筛选对应文章。想调整标签规则，修改 `tools/generate_articles.py`
+中的 `TAG_RULES`。
 
 工作流也可以在 GitHub 的 Actions 页面手动触发（Refresh article index → Run workflow）。
 

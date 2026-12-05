@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f8f9ff" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-10">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261205-11">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-10"></script>
+  <script defer src="static/js/blog.js?v=20261205-11"></script>
 </head>
 
 <body>
@@ -38,17 +38,32 @@
       </a>
 
       <nav class="nav-links" aria-label="主导航">
-        <a href="#/" data-goto="top">首页</a>
-        <a href="#/dir" data-route="directory">目录</a>
-        <a href="#/" data-goto="notes">文章</a>
-        <a href="#/" data-goto="topics">主题</a>
-        <a href="#/" data-goto="about">关于</a>
+        <a href="#/" data-goto="top">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"></path><path d="M9 21v-6h6v6"></path></svg>
+          首页
+        </a>
+        <a href="#/dir" data-route="directory">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="3.5" cy="6" r="1"></circle><circle cx="3.5" cy="12" r="1"></circle><circle cx="3.5" cy="18" r="1"></circle></svg>
+          目录
+        </a>
+        <a href="#/categories" data-route="categories">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"></path><circle cx="7.2" cy="7.2" r="1.4"></circle></svg>
+          分类
+        </a>
+        <a href="#/" data-goto="about">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+          关于
+        </a>
       </nav>
 
       <div class="nav-actions">
         <a class="icon-btn mobile-dir" href="#/dir" data-route="directory" aria-label="目录">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="5" cy="6" r="1"></circle><circle cx="5" cy="12" r="1"></circle><circle cx="5" cy="18" r="1"></circle></svg>
           <span class="mobile-dir-label">目录</span>
+        </a>
+        <a class="icon-btn mobile-dir" href="#/categories" data-route="categories" aria-label="分类">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5 13.5 20.5 3.5 10.5V3.5h7l10 10Z"></path><circle cx="7.2" cy="7.2" r="1.4"></circle></svg>
+          <span class="mobile-dir-label">分类</span>
         </a>
         <button class="icon-btn search-trigger" id="searchBtn" type="button" aria-label="搜索笔记">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
@@ -86,7 +101,7 @@
           <dl class="stats">
             <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
             <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
-            <div><dt>主题</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
+            <div><dt>分类</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
           </dl>
         </div>
 
@@ -104,7 +119,7 @@
               <div class="term-bar"><i></i><i></i><i></i><span>~/notes</span></div>
               <pre><span class="c-p">$</span> whoami
 Yoghurt321
-<span class="c-p">$</span> ls topics/
+<span class="c-p">$</span> ls categories/
 <span class="c-b">linux</span>   network   security
 coding  docker    android
 <span class="c-p">$</span> tail -f life.log
@@ -144,8 +159,8 @@ coding  docker    android
       <section class="section" id="topics">
         <div class="section-head">
           <div>
-            <p class="section-kicker">TOPICS</p>
-            <h2 class="section-title">按主题漫游</h2>
+            <p class="section-kicker">CATEGORIES</p>
+            <h2 class="section-title">按分类漫游</h2>
           </div>
           <p class="section-note">从系统底层到日常工具，都是亲手验证过的记录。</p>
         </div>
@@ -198,9 +213,34 @@ coding  docker    android
           </a>
           <p class="section-kicker">DIRECTORY</p>
           <h1 class="dir-title">目录</h1>
-          <p class="dir-intro">按 <code>article/</code> 下的大类归档，共 <strong id="dirTotalCats">—</strong> 个分类、<strong id="dirTotalNotes">—</strong> 篇笔记。</p>
+          <p class="dir-intro">按 <code>article/</code> 下的大类归档，共 <strong id="dirTotalCats">—</strong> 个大类、<strong id="dirTotalNotes">—</strong> 篇笔记。</p>
         </header>
         <div class="dir-sections" id="dirSections"></div>
+        <a class="back-link bottom" href="#/" data-goto="top">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+          返回首页
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= CATEGORIES ================= -->
+    <section class="view directory-view" id="view-categories" hidden>
+      <div class="directory-page categories-page">
+        <header class="directory-head">
+          <a class="back-link" href="#/" data-goto="top">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+            返回首页
+          </a>
+          <p class="section-kicker">CATEGORIES</p>
+          <h1 class="dir-title">分类</h1>
+          <p class="dir-intro">按标签整理全部笔记，共 <strong id="categoryTotalTags">—</strong> 个分类、<strong id="categoryTotalNotes">—</strong> 篇笔记。点击标签查看对应文章。</p>
+        </header>
+        <div class="category-tags" id="categoryTags" role="group" aria-label="按分类筛选"></div>
+        <div class="category-result-head">
+          <h2 class="category-result-title" id="categoryResultTitle">全部笔记</h2>
+          <span class="category-result-count" id="categoryResultCount">— 篇</span>
+        </div>
+        <div class="article-grid" id="categoryGrid" aria-live="polite"></div>
         <a class="back-link bottom" href="#/" data-goto="top">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
           返回首页
