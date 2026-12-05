@@ -12,10 +12,7 @@
   const state = {
     articles: [],
     categories: [],
-    filtered: [],
-    activeTag: '全部',
     categoryTag: '全部',
-    query: '',
     view: 'home',
     postPath: null,
     postOrigin: 'home',
@@ -36,11 +33,7 @@
 
   const dom = {
     nav: $('#nav'),
-    grid: $('#articleGrid'),
-    empty: $('#emptyState'),
-    filters: $('#tagFilters'),
-    filterInput: $('#filterInput'),
-    topicGrid: $('#topicGrid'),
+    archive: $('#archiveList'),
     home: $('#view-home'),
     directory: $('#view-directory'),
     dirSections: $('#dirSections'),
@@ -147,14 +140,10 @@
       renderDirectoryPage();
       renderCategoriesPage();
       initHome();
-      renderTopics();
       route();
     } catch (err) {
       console.error(err);
-      dom.grid.innerHTML = '';
-      dom.empty.hidden = false;
-      dom.empty.querySelector('p').textContent = '笔记索引加载失败，请刷新重试。';
-      $('#resetFilter')?.remove();
+      if (dom.archive) dom.archive.innerHTML = '<p class="archive-empty">笔记索引加载失败，请刷新重试。</p>';
     }
   }
 
@@ -170,9 +159,132 @@
     setCount('tags', counts.size);
     const heroCount = $('#heroCount');
     if (heroCount) heroCount.textContent = state.articles.length;
-    renderFilters(counts);
-    applyFilter(false);
+    renderArchive();
   }
+
+  /* ---------------- home archive ---------------- */
+  function archiveGroups() {
+    const sorted = [...state.articles].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const years = new Map();
+    sorted.forEach((article) => {
+      const date = article.date || '';
+      const year = date.slice(0, 4) || '未知';
+      const month = date.slice(5, 7) || '--';
+      if (!years.has(year)) years.set(year, new Map());
+      const months = years.get(year);
+      if (!months.has(month)) months.set(month, []);
+      months.get(month).push(article);
+    });
+    return [...years.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([year, months]) => {
+        const groups = [...months.entries()]
+          .sort((a, b) => b[0].localeCompare(a[0]))
+          .map(([month, items]) => ({
+            month,
+            label: month === '--' ? '日期未知' : `${Number(month)} 月`,
+            items,
+          }));
+        return { year, count: groups.reduce((sum, group) => sum + group.items.length, 0), months: groups };
+      });
+  }
+
+  function renderArchive() {
+    if (!dom.archive) return;
+    const groups = archiveGroups();
+    if (!groups.length) {
+      dom.archive.innerHTML = '<p class="archive-empty">还没有笔记。</p>';
+      return;
+    }
+    dom.archive.innerHTML = groups.map((group, yearIndex) => {
+      const open = yearIndex === 0;
+      const bodyId = `archive-year-${yearIndex}`;
+      const months = group.months.map((month, monthIndex) => `
+        <section class="archive-month" style="--i:${Math.min(monthIndex, 10)}">
+          <h4 class="archive-month-head">
+            <span class="archive-month-label">${esc(month.label)}</span>
+            <span class="archive-month-count">${month.items.length} 篇</span>
+          </h4>
+          <div class="archive-links">
+            ${month.items.map((article) => {
+              const day = (article.date || '').slice(8, 10) || '--';
+              return `<a class="archive-link" href="${postHash(article.path)}">
+                <span class="archive-day">${esc(day)}</span>
+                <span class="archive-link-main">
+                  <strong>${esc(article.title)}</strong>
+                  <span class="archive-link-meta">${esc(catLabel(article.category))} · ${article.minutes} min</span>
+                </span>
+                <span class="archive-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+              </a>`;
+            }).join('')}
+          </div>
+        </section>`).join('');
+      return `<section class="archive-year${open ? ' open' : ''}" style="--yi:${yearIndex}">
+        <h3 class="archive-year-heading">
+          <button class="archive-year-toggle" type="button" aria-expanded="${open}" aria-controls="${bodyId}">
+            <span class="archive-year-label">${esc(group.year)}</span>
+            <span class="archive-year-count">${group.count} 篇</span>
+            <span class="archive-year-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></span>
+          </button>
+        </h3>
+        <div class="archive-year-body" id="${bodyId}" ${open ? '' : 'inert'}>
+          <div class="archive-year-inner">
+            <div class="archive-months${open ? ' archive-open' : ''}">${months}</div>
+          </div>
+        </div>
+      </section>`;
+    }).join('');
+    observeArchive();
+  }
+
+  function observeArchive() {
+    if (!dom.archive || dom.archive.classList.contains('archive-visible')) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      dom.archive.classList.add('archive-visible');
+      return;
+    }
+    dom.archive.classList.add('archive-pending');
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      dom.archive.classList.remove('archive-pending');
+      dom.archive.classList.add('archive-visible');
+      observer.disconnect();
+    }, { threshold: 0.08 });
+    observer.observe(dom.archive);
+  }
+
+  function setArchiveYear(section, open) {
+    const toggle = section.querySelector('.archive-year-toggle');
+    const body = toggle ? document.getElementById(toggle.getAttribute('aria-controls')) : null;
+    if (!toggle || !body) return;
+    section.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    body.inert = !open;
+    const months = body.querySelector('.archive-months');
+    if (!months) return;
+    if (open) {
+      Array.from(months.children).forEach((month, i) => {
+        month.style.setProperty('--i', String(Math.min(i, 10)));
+      });
+      months.classList.remove('archive-open');
+      void months.offsetWidth;
+      months.classList.add('archive-open');
+    } else {
+      months.classList.remove('archive-open');
+    }
+  }
+
+  dom.archive?.addEventListener('click', (e) => {
+    const toggle = e.target.closest('.archive-year-toggle');
+    if (!toggle) return;
+    const section = toggle.closest('.archive-year');
+    if (!section) return;
+    const open = !section.classList.contains('open');
+    if (open) {
+      $$('.archive-year.open', dom.archive).forEach((other) => setArchiveYear(other, false));
+    }
+    setArchiveYear(section, open);
+  });
 
   /* ---------------- directory ---------------- */
   function buildCategories() {
@@ -269,16 +381,6 @@
     return new Map([...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh')));
   }
 
-  function renderFilters(counts) {
-    if (!dom.filters) return;
-    const tags = [...counts.entries()].slice(0, 10);
-    const items = [['全部', state.articles.length], ...tags];
-    dom.filters.innerHTML = items.map(([tag, n]) => `
-      <button class="chip-btn${tag === state.activeTag ? ' active' : ''}" type="button" data-tag="${esc(tag)}" aria-pressed="${tag === state.activeTag}">
-        ${esc(tag)}<span class="n">${n}</span>
-      </button>`).join('');
-  }
-
   function renderCategoriesPage() {
     if (!dom.categoryTags || !dom.categoryGrid) return;
     const counts = tagCounts();
@@ -317,29 +419,6 @@
     selectCategoryTag(btn.dataset.tag);
   });
 
-  function matches(article) {
-    if (state.activeTag !== '全部' && !(article.tags || []).includes(state.activeTag)) return false;
-    if (!state.query) return true;
-    const q = state.query.toLowerCase();
-    return [article.title, article.excerpt, article.category, ...(article.tags || [])]
-      .join(' ').toLowerCase().includes(q);
-  }
-
-  function applyFilter(scroll = false) {
-    state.filtered = state.articles.filter(matches);
-    renderCards(state.filtered);
-    dom.empty.hidden = state.filtered.length > 0;
-    $$('.chip-btn', dom.filters).forEach((btn) => {
-      const active = btn.dataset.tag === state.activeTag;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    if (scroll) {
-      const notes = $('#notes');
-      if (notes) notes.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    }
-  }
-
   function coverMarkup(article, index) {
     const no = String(index + 1).padStart(2, '0');
     const cat = esc(catLabel(article.category));
@@ -354,7 +433,7 @@
     </div>`;
   }
 
-  function renderCards(list, target = dom.grid) {
+  function renderCards(list, target) {
     if (!target) return;
     target.innerHTML = list.map((article, i) => `
       <a class="card" href="${postHash(article.path)}">
@@ -370,39 +449,6 @@
           </div>
         </div>
       </a>`).join('');
-  }
-
-  /* ---------------- topics ---------------- */
-  function renderTopics() {
-    if (!dom.topicGrid) return;
-    const counts = tagCounts();
-    const topics = [...counts.entries()].slice(0, 6);
-    dom.topicGrid.innerHTML = topics.map(([tag, n]) => `
-      <button class="topic" type="button" data-tag="${esc(tag)}">
-        <span class="topic-icon">${esc(GLYPHS[tag] || tag.slice(0, 2))}</span>
-        <span class="topic-info">
-          <strong>${esc(tag)}</strong>
-          <span>${n} 篇笔记</span>
-        </span>
-        <span class="topic-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"></path></svg></span>
-      </button>`).join('');
-
-    dom.topicGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.topic');
-      if (!btn) return;
-      state.activeTag = btn.dataset.tag;
-      state.query = '';
-      if (dom.filterInput) dom.filterInput.value = '';
-      applyFilter(true);
-    });
-
-    dom.topicGrid.addEventListener('mousemove', (e) => {
-      const btn = e.target.closest('.topic');
-      if (!btn) return;
-      const rect = btn.getBoundingClientRect();
-      btn.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      btn.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    });
   }
 
   /* ---------------- routing ---------------- */
@@ -1098,29 +1144,6 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !dom.lightbox.hidden) closeLightbox();
-  });
-
-  /* ---------------- filters ui ---------------- */
-  let filterTimer = 0;
-  dom.filterInput?.addEventListener('input', (e) => {
-    clearTimeout(filterTimer);
-    const value = e.target.value;
-    filterTimer = setTimeout(() => {
-      state.query = value.trim();
-      applyFilter();
-    }, 110);
-  });
-  dom.filters?.addEventListener('click', (e) => {
-    const btn = e.target.closest('.chip-btn');
-    if (!btn) return;
-    state.activeTag = btn.dataset.tag;
-    applyFilter();
-  });
-  $('#resetFilter')?.addEventListener('click', () => {
-    state.activeTag = '全部';
-    state.query = '';
-    if (dom.filterInput) dom.filterInput.value = '';
-    applyFilter();
   });
 
   /* ---------------- navigation ---------------- */

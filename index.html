@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f8f9ff" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-13">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261205-14">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-13"></script>
+  <script defer src="static/js/blog.js?v=20261205-14"></script>
 </head>
 
 <body>
@@ -137,34 +137,12 @@ coding  docker    android
       <section class="section" id="notes">
         <div class="section-head">
           <div>
-            <p class="section-kicker">LIBRARY</p>
+            <p class="section-kicker">ARCHIVE</p>
             <h2 class="section-title">最新笔记</h2>
           </div>
-          <label class="inline-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-            <input type="search" id="filterInput" placeholder="筛选标题、标签…" autocomplete="off" aria-label="筛选笔记">
-          </label>
+          <p class="section-note">按年份与月份归档，点击年份展开。</p>
         </div>
-
-        <div class="chips" id="tagFilters" role="group" aria-label="按标签筛选"></div>
-
-        <div class="article-grid" id="articleGrid" aria-live="polite"></div>
-        <div class="empty-state" id="emptyState" hidden>
-          <span class="empty-glyph">404</span>
-          <p>没有匹配的笔记，换个关键词试试。</p>
-          <button class="btn btn-ghost" type="button" id="resetFilter">清除筛选</button>
-        </div>
-      </section>
-
-      <section class="section" id="topics">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">CATEGORIES</p>
-            <h2 class="section-title">按分类漫游</h2>
-          </div>
-          <p class="section-note">从系统底层到日常工具，都是亲手验证过的记录。</p>
-        </div>
-        <div class="topic-grid" id="topicGrid"></div>
+        <div class="archive-list" id="archiveList" aria-live="polite"></div>
       </section>
 
       <section class="section about-wrap" id="about">

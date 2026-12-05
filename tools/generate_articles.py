@@ -33,7 +33,9 @@ TAG_RULES = {
     "系统": ["操作系统", "文件系统", "进程", "服务", "驱动", "命令"],
 }
 
-TAG_ORDER = list(TAG_RULES)
+# Keep the tag set fixed to the nine labels already used on the site.
+TAG_ORDER = ["Linux", "网络", "安全", "Docker", "开发", "Android", "Windows", "脚本", "系统"]
+TAG_RULES = {tag: TAG_RULES[tag] for tag in TAG_ORDER}
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LATIN_WORD = re.compile(r"[A-Za-z0-9_]+")
 
@@ -97,7 +99,7 @@ def pick_tags(title: str, raw: str) -> list[str]:
             scored.append((score, tag))
     scored.sort(key=lambda item: (-item[0], TAG_ORDER.index(item[1])))
     picked = [tag for score, tag in scored if score >= 3][:3]
-    return picked or ["笔记"]
+    return picked
 
 
 def reading_time(raw: str) -> int:
