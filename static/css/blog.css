@@ -1010,8 +1010,8 @@ ul, ol { padding: 0; }
   max-width: var(--max);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 232px minmax(0, 760px);
-  gap: 48px;
+  grid-template-columns: 220px minmax(0, 800px);
+  gap: 40px;
   justify-content: center;
 }
 .post-aside { position: sticky; top: 100px; align-self: start; max-height: calc(100vh - 122px); overflow: auto; padding-right: 4px; }
