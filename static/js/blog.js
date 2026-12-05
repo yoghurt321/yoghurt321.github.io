@@ -157,8 +157,8 @@
     setCount('articles', state.articles.length);
     setCount('chars', Math.round(totalChars / 1000));
     setCount('tags', counts.size);
-    const heroCount = $('#heroCount');
-    if (heroCount) heroCount.textContent = state.articles.length;
+    const introCount = $('#introCount');
+    if (introCount) introCount.textContent = state.articles.length;
     renderArchive();
   }
 

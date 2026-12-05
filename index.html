@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-15">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261205-16">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-15"></script>
+  <script defer src="static/js/blog.js?v=20261205-16"></script>
 </head>
 
 <body>
@@ -82,39 +82,43 @@
     <!-- ================= HOME ================= -->
     <section class="view" id="view-home">
 
-      <section class="hero" id="top">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="pulse"></span> NOTEBOOK · 持续更新</p>
-          <h1>
-            把折腾过的<br>
-            <span class="gradient-text">系统与代码</span><br>
-            留下来。
-          </h1>
-          <p class="lede">记录每一次踩坑，也记录每一次解决。</p>
-          <div class="cta">
-            <button class="btn btn-primary" type="button" data-goto="notes">
-              浏览笔记
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-            </button>
-            <button class="btn btn-ghost" type="button" data-goto="about">关于我</button>
-          </div>
-          <dl class="stats">
-            <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
-            <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
-            <div><dt>分类</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
-          </dl>
-        </div>
-
-        <div class="hero-art">
-          <div class="profile-card glass">
-            <div class="profile-top">
+      <section class="intro" id="top" aria-label="关于 Yoghurt321">
+        <div class="intro-inner">
+          <div class="intro-main" id="about">
+            <p class="eyebrow"><span class="pulse"></span> NOTEBOOK · 持续更新</p>
+            <div class="intro-head">
               <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
-              <div class="profile-id">
-                <strong>Yoghurt321</strong>
-                <span>CS learner · tinkerer</span>
+              <div class="intro-id">
+                <h1>你好，我是 Yoghurt321。</h1>
+                <div class="intro-sub">
+                  <span class="intro-handle">CS learner · tinkerer</span>
+                  <span class="status"><i></i>writing</span>
+                </div>
               </div>
-              <span class="status"><i></i>writing</span>
             </div>
+            <p class="intro-bio">
+              喜欢把系统拆开看看的计算机科学学习者。这里记录 Linux、网络、安全、脚本与开发工具的实际操作，
+              以及那些值得写下来、下次不用再查的解决方案。
+            </p>
+            <dl class="stats">
+              <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
+              <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
+              <div><dt>分类</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
+            </dl>
+            <div class="intro-actions">
+              <button class="btn btn-primary" type="button" data-goto="notes">
+                浏览笔记
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </button>
+              <a class="btn btn-ghost" href="https://github.com/yoghurt321" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.84.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
+                访问 GitHub
+              </a>
+              <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">文章索引</a>
+            </div>
+          </div>
+
+          <div class="intro-side">
             <div class="terminal" aria-hidden="true">
               <div class="term-bar"><i></i><i></i><i></i><span>~/notes</span></div>
               <pre><span class="c-p">$</span> whoami
@@ -126,7 +130,7 @@ coding  docker    android
 <span class="c-g">●</span> still learning, still building_</pre>
             </div>
             <div class="profile-foot">
-              <span><b id="heroCount">—</b> 篇笔记</span>
+              <span><b id="introCount">—</b> 篇笔记</span>
               <span class="dot">·</span>
               <span>since 2025</span>
             </div>
@@ -136,34 +140,6 @@ coding  docker    android
 
       <section class="section" id="notes" aria-label="文章归档">
         <div class="archive-list" id="archiveList" aria-live="polite"></div>
-      </section>
-
-      <section class="section about-wrap" id="about">
-        <div class="about glass">
-          <div class="about-head">
-            <span class="avatar-wrap big"><img src="static/assets/avatar.png" alt="Yoghurt321" width="88" height="88"></span>
-            <div>
-              <p class="section-kicker">ABOUT</p>
-              <h2 class="section-title">你好，我是 Yoghurt321。</h2>
-            </div>
-          </div>
-          <p class="about-text">
-            喜欢把系统拆开看看的计算机科学学习者。这里记录 Linux、网络、安全、脚本与开发工具的实际操作，
-            以及那些值得写下来、下次不用再查的解决方案。
-          </p>
-          <ul class="about-points">
-            <li><span>01</span> 能跑通的命令，才写进笔记</li>
-            <li><span>02</span> 先理解原理，再记住用法</li>
-            <li><span>03</span> 持续整理，持续更新</li>
-          </ul>
-          <div class="about-links">
-            <a class="btn btn-primary" href="https://github.com/yoghurt321" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.84.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
-              访问 GitHub
-            </a>
-            <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">文章索引</a>
-          </div>
-        </div>
       </section>
 
       <footer class="footer">
