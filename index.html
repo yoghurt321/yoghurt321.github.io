@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-16">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261205-17">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-16"></script>
+  <script defer src="static/js/blog.js?v=20261205-17"></script>
 </head>
 
 <body>
@@ -85,21 +85,13 @@
       <section class="intro" id="top" aria-label="关于 Yoghurt321">
         <div class="intro-inner">
           <div class="intro-main" id="about">
-            <p class="eyebrow"><span class="pulse"></span> NOTEBOOK · 持续更新</p>
             <div class="intro-head">
               <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
               <div class="intro-id">
-                <h1>你好，我是 Yoghurt321。</h1>
-                <div class="intro-sub">
-                  <span class="intro-handle">CS learner · tinkerer</span>
-                  <span class="status"><i></i>writing</span>
-                </div>
+                <h1>Yoghurt321</h1>
+                <span class="intro-handle">CS learner · tinkerer</span>
               </div>
             </div>
-            <p class="intro-bio">
-              喜欢把系统拆开看看的计算机科学学习者。这里记录 Linux、网络、安全、脚本与开发工具的实际操作，
-              以及那些值得写下来、下次不用再查的解决方案。
-            </p>
             <dl class="stats">
               <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
               <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
@@ -112,9 +104,9 @@
               </button>
               <a class="btn btn-ghost" href="https://github.com/yoghurt321" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.84.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
-                访问 GitHub
+                GitHub
               </a>
-              <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">文章索引</a>
+              <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">索引</a>
             </div>
           </div>
 
@@ -123,16 +115,8 @@
               <div class="term-bar"><i></i><i></i><i></i><span>~/notes</span></div>
               <pre><span class="c-p">$</span> whoami
 Yoghurt321
-<span class="c-p">$</span> ls categories/
-<span class="c-b">linux</span>   network   security
-coding  docker    android
 <span class="c-p">$</span> tail -f life.log
 <span class="c-g">●</span> still learning, still building_</pre>
-            </div>
-            <div class="profile-foot">
-              <span><b id="introCount">—</b> 篇笔记</span>
-              <span class="dot">·</span>
-              <span>since 2025</span>
             </div>
           </div>
         </div>
@@ -144,8 +128,8 @@ coding  docker    android
 
       <footer class="footer">
         <div class="footer-inner">
-          <p>© <span id="year">2026</span> Yoghurt321 · 把学到的写下来</p>
-          <p class="footer-meta">Handcrafted with HTML / CSS / JS · <a href="https://github.com/yoghurt321/yoghurt321.github.io" target="_blank" rel="noopener">source</a></p>
+          <p>© <span id="year">2026</span> Yoghurt321</p>
+          <p class="footer-meta"><a href="https://github.com/yoghurt321/yoghurt321.github.io" target="_blank" rel="noopener">source</a></p>
         </div>
       </footer>
     </section>
@@ -158,9 +142,7 @@ coding  docker    android
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
             返回首页
           </a>
-          <p class="section-kicker">DIRECTORY</p>
           <h1 class="dir-title">目录</h1>
-          <p class="dir-intro">按 <code>article/</code> 下的大类归档，共 <strong id="dirTotalCats">—</strong> 个大类、<strong id="dirTotalNotes">—</strong> 篇笔记。</p>
         </header>
         <div class="dir-sections" id="dirSections"></div>
         <a class="back-link bottom" href="#/" data-goto="top">
@@ -178,16 +160,14 @@ coding  docker    android
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
             返回首页
           </a>
-          <p class="section-kicker">CATEGORIES</p>
           <h1 class="dir-title">分类</h1>
-          <p class="dir-intro">按标签整理全部笔记，共 <strong id="categoryTotalTags">—</strong> 个分类、<strong id="categoryTotalNotes">—</strong> 篇笔记。点击标签查看对应文章。</p>
         </header>
         <div class="category-tags" id="categoryTags" role="group" aria-label="按分类筛选"></div>
         <div class="category-result-head">
-          <h2 class="category-result-title" id="categoryResultTitle">全部笔记</h2>
+          <h2 class="category-result-title" id="categoryResultTitle">全部</h2>
           <span class="category-result-count" id="categoryResultCount">— 篇</span>
         </div>
-        <div class="article-grid" id="categoryGrid" aria-live="polite"></div>
+        <div class="category-list" id="categoryGrid" aria-live="polite"></div>
         <a class="back-link bottom" href="#/" data-goto="top">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
           返回首页
@@ -223,7 +203,7 @@ coding  docker    android
 
           <div class="post-status" id="postStatus" aria-live="polite">
             <span class="loader" aria-hidden="true"></span>
-            正在读取笔记…
+            加载中…
           </div>
 
           <div class="prose" id="postContent"></div>
@@ -243,7 +223,7 @@ coding  docker    android
     <div class="palette-box">
       <div class="palette-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-        <input id="searchInput" type="text" placeholder="搜索标题、标签、摘要…" autocomplete="off" spellcheck="false" aria-label="搜索关键词">
+        <input id="searchInput" type="text" placeholder="搜索笔记" autocomplete="off" spellcheck="false" aria-label="搜索笔记">
         <kbd>ESC</kbd>
       </div>
       <div class="palette-results" id="searchResults" role="listbox" aria-label="搜索结果"></div>

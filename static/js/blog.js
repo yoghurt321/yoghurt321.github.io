@@ -37,13 +37,9 @@
     home: $('#view-home'),
     directory: $('#view-directory'),
     dirSections: $('#dirSections'),
-    dirTotalCats: $('#dirTotalCats'),
-    dirTotalNotes: $('#dirTotalNotes'),
     categories: $('#view-categories'),
     categoryGrid: $('#categoryGrid'),
     categoryTags: $('#categoryTags'),
-    categoryTotalTags: $('#categoryTotalTags'),
-    categoryTotalNotes: $('#categoryTotalNotes'),
     categoryResultTitle: $('#categoryResultTitle'),
     categoryResultCount: $('#categoryResultCount'),
     post: $('#view-post'),
@@ -72,19 +68,6 @@
   const GLYPHS = {
     Linux: '>_', '网络': '⇄', '安全': '##', Docker: '▣', '开发': '</>',
     Android: 'ADB', Windows: '▤', '脚本': './', '系统': 'sys', '笔记': 'N',
-  };
-
-  const TINTS = {
-    Linux: ['rgba(155,203,255,.18)', 'rgba(128,213,217,.1)'],
-    '网络': ['rgba(155,203,255,.16)', 'rgba(183,201,217,.1)'],
-    '安全': ['rgba(255,180,171,.1)', 'rgba(183,201,217,.08)'],
-    Docker: ['rgba(155,203,255,.15)', 'rgba(128,213,217,.09)'],
-    '开发': ['rgba(128,213,217,.13)', 'rgba(155,203,255,.1)'],
-    Android: ['rgba(128,213,217,.15)', 'rgba(109,213,140,.08)'],
-    Windows: ['rgba(155,203,255,.13)', 'rgba(183,201,217,.08)'],
-    '脚本': ['rgba(183,201,217,.1)', 'rgba(155,203,255,.1)'],
-    '系统': ['rgba(128,213,217,.12)', 'rgba(155,203,255,.08)'],
-    '笔记': ['rgba(183,201,217,.1)', 'rgba(155,203,255,.06)'],
   };
 
   const esc = (str = '') => String(str)
@@ -143,7 +126,7 @@
       route();
     } catch (err) {
       console.error(err);
-      if (dom.archive) dom.archive.innerHTML = '<p class="archive-empty">笔记索引加载失败，请刷新重试。</p>';
+      if (dom.archive) dom.archive.innerHTML = '<p class="archive-empty">加载失败</p>';
     }
   }
 
@@ -157,8 +140,6 @@
     setCount('articles', state.articles.length);
     setCount('chars', Math.round(totalChars / 1000));
     setCount('tags', counts.size);
-    const introCount = $('#introCount');
-    if (introCount) introCount.textContent = state.articles.length;
     renderArchive();
   }
 
@@ -189,6 +170,14 @@
       });
   }
 
+  function articleRow(article) {
+    const date = article.date || '';
+    return `<a class="archive-link" href="${postHash(article.path)}">
+      <span class="archive-link-main"><strong>${esc(article.title)}</strong></span>
+      <time class="archive-date" datetime="${esc(date)}">${esc(date ? fmtDate(date) : '—')}</time>
+    </a>`;
+  }
+
   function renderArchive() {
     if (!dom.archive) return;
     const groups = archiveGroups();
@@ -205,17 +194,7 @@
             <span class="archive-month-label">${esc(month.label)}</span>
             <span class="archive-month-count">${month.items.length} 篇</span>
           </h4>
-          <div class="archive-links">
-            ${month.items.map((article) => {
-              const date = article.date || '';
-              return `<a class="archive-link" href="${postHash(article.path)}">
-                <span class="archive-link-main">
-                  <strong>${esc(article.title)}</strong>
-                </span>
-                <time class="archive-date" datetime="${esc(date)}">${esc(date ? fmtDate(date) : '—')}</time>
-              </a>`;
-            }).join('')}
-          </div>
+          <div class="archive-links">${month.items.map(articleRow).join('')}</div>
         </section>`).join('');
       return `<section class="archive-year${open ? ' open' : ''}" style="--yi:${yearIndex}">
         <h3 class="archive-year-heading">
@@ -307,16 +286,11 @@
 
   function renderDirectoryPage() {
     if (!dom.dirSections) return;
-    if (dom.dirTotalCats) dom.dirTotalCats.textContent = state.categories.length;
-    if (dom.dirTotalNotes) dom.dirTotalNotes.textContent = state.articles.length;
     dom.dirSections.innerHTML = state.categories.map((category, index) => {
       const links = category.items.map((article, itemIndex) => `
         <a class="dir-link" href="${postHash(article.path)}" style="--i:${Math.min(itemIndex, 10)}">
-          <span class="dir-link-main">
-            <strong>${esc(article.title)}</strong>
-          </span>
-          <span class="dir-link-meta">${fmtDate(article.date)} · ${article.minutes} min</span>
-          <span class="dir-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+          <span class="dir-link-main"><strong>${esc(article.title)}</strong></span>
+          <span class="dir-link-date">${fmtDate(article.date)}</span>
         </a>`).join('');
       return `<section class="dir-section">
         <h2 class="dir-heading">
@@ -324,7 +298,6 @@
             <span class="dir-code">${esc(category.code)}</span>
             <span class="dir-heading-text">
               <span class="dir-name">${esc(category.name)}</span>
-              <span class="dir-path">article/${esc(category.key)}</span>
             </span>
             <span class="dir-count">${category.items.length} 篇</span>
             <span class="dir-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></span>
@@ -383,8 +356,6 @@
     if (!dom.categoryTags || !dom.categoryGrid) return;
     const counts = tagCounts();
     if (state.categoryTag !== '全部' && !counts.has(state.categoryTag)) state.categoryTag = '全部';
-    if (dom.categoryTotalTags) dom.categoryTotalTags.textContent = counts.size;
-    if (dom.categoryTotalNotes) dom.categoryTotalNotes.textContent = state.articles.length;
     const items = [['全部', state.articles.length], ...counts.entries()];
     dom.categoryTags.innerHTML = items.map(([tag, n]) => `
       <button class="chip-btn${tag === state.categoryTag ? ' active' : ''}" type="button" data-tag="${esc(tag)}" aria-pressed="${tag === state.categoryTag}">
@@ -405,10 +376,15 @@
       btn.setAttribute('aria-pressed', String(active));
     });
     if (dom.categoryResultTitle) {
-      dom.categoryResultTitle.textContent = tag === '全部' ? '全部笔记' : `${tag} 相关笔记`;
+      dom.categoryResultTitle.textContent = tag;
     }
     if (dom.categoryResultCount) dom.categoryResultCount.textContent = `${list.length} 篇`;
-    renderCards(list, dom.categoryGrid);
+    renderCategoryList(list);
+  }
+
+  function renderCategoryList(list) {
+    if (!dom.categoryGrid) return;
+    dom.categoryGrid.innerHTML = list.map(articleRow).join('');
   }
 
   dom.categoryTags?.addEventListener('click', (e) => {
@@ -416,38 +392,6 @@
     if (!btn) return;
     selectCategoryTag(btn.dataset.tag);
   });
-
-  function coverMarkup(article, index) {
-    const no = String(index + 1).padStart(2, '0');
-    const cat = esc(catLabel(article.category));
-    // Keep covers tonal and consistent: screenshots inside notes stay in the note itself.
-    const tag = (article.tags || [])[0];
-    const glyph = GLYPHS[tag] || 'N';
-    const tint = TINTS[tag] || TINTS['笔记'];
-    return `<div class="card-cover placeholder" style="--c1:${tint[0]};--c2:${tint[1]}">
-      <span class="glyph">${esc(glyph)}</span>
-      <span class="card-no">${no}</span>
-      <span class="card-cat">${cat}</span>
-    </div>`;
-  }
-
-  function renderCards(list, target) {
-    if (!target) return;
-    target.innerHTML = list.map((article, i) => `
-      <a class="card" href="${postHash(article.path)}">
-        ${coverMarkup(article, i)}
-        <div class="card-body">
-          <h3>${esc(article.title)}</h3>
-          <p class="card-excerpt">${esc(article.excerpt)}</p>
-          <div class="card-foot">
-            <span>${fmtDate(article.date)}</span>
-            <span class="sep">/</span>
-            <span>${article.minutes} min</span>
-            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-          </div>
-        </div>
-      </a>`).join('');
-  }
 
   /* ---------------- routing ---------------- */
   function route() {
@@ -497,7 +441,7 @@
     if (dom.searchDialog?.open) closeSearch();
     const article = state.articles.find((a) => a.path === path);
     if (!article) {
-      toast('没有找到这篇笔记');
+      toast('笔记不存在');
       if (state.view === 'post') goHome();
       return;
     }
@@ -534,7 +478,7 @@
     dom.tocList.innerHTML = '';
     dom.toc.hidden = true;
     dom.postStatus.hidden = false;
-    dom.postStatus.innerHTML = '<span class="loader" aria-hidden="true"></span> 正在读取笔记…';
+    dom.postStatus.innerHTML = '<span class="loader" aria-hidden="true"></span> 加载中…';
     dom.postSwitcher.innerHTML = '';
 
     updateBackLinks();
@@ -553,7 +497,7 @@
     } catch (err) {
       if (token !== state.postToken) return;
       console.error(err);
-      dom.postStatus.innerHTML = '<span style="color:var(--danger)">笔记加载失败</span> · 请返回列表重试，或检查文件是否存在。';
+      dom.postStatus.innerHTML = '<span style="color:var(--danger)">加载失败</span>';
     }
   }
 
@@ -653,7 +597,7 @@
 
   function renderPost(markdown, article) {
     if (!window.marked) {
-      dom.postContent.innerHTML = '<p>Markdown 解析器未加载。</p>';
+      dom.postContent.innerHTML = '<p>Markdown 解析失败</p>';
       dom.postStatus.hidden = true;
       return;
     }
@@ -670,7 +614,7 @@
     buildToc(content);
 
     if (!content.textContent.trim()) {
-      content.innerHTML = '<p class="post-empty">这篇笔记还没有内容。</p>';
+      content.innerHTML = '<p class="post-empty">暂无内容</p>';
     }
     maybeTypesetMath(markdown, content);
     measurePost();
@@ -803,7 +747,7 @@
           label.textContent = '已复制';
           setTimeout(() => { btn.classList.remove('copied'); label.textContent = '复制'; }, 1600);
         } else {
-          toast('复制失败，请手动选择');
+          toast('复制失败');
         }
       });
     });
@@ -1041,8 +985,8 @@
     searchHits = searchArticles(query);
     searchActive = 0;
     if (!searchHits.length) {
-      dom.searchResults.innerHTML = '<div class="palette-empty">没有找到相关笔记</div>';
-      dom.searchCount.textContent = '0 条结果';
+      dom.searchResults.innerHTML = '<div class="palette-empty">无结果</div>';
+      dom.searchCount.textContent = '0 条';
       return;
     }
     dom.searchResults.innerHTML = searchHits.map((a, i) => `
@@ -1053,7 +997,7 @@
           <span>${esc(catLabel(a.category))} · ${(a.tags || []).join(' / ')} · ${a.minutes} min</span>
         </span>
       </div>`).join('');
-    dom.searchCount.textContent = `${searchHits.length} 条结果`;
+    dom.searchCount.textContent = `${searchHits.length} 条`;
     dom.searchResults.scrollTop = 0;
   }
 
