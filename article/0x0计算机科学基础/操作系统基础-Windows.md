@@ -1,3 +1,7 @@
+---
+created: 2024-11-19T20:54
+updated: 2026-12-12T11:39
+---
 ## 逻辑连接符
 
 | OS                                           | Windows | Linux |
@@ -205,14 +209,18 @@ start ping www.baidu.com（再看一个终端）
 ### 注册表
 
 ##### regedit
-
 打开注册表
-
 ##### reg(注册表)
-
 ```
 regedit 打开注册表图形界面
 reg /? #查看帮助文档
+reg ADD \\ABC\HKLM\Software\MyCo
+添加远程机器 ABC 上的一个注册表项 HKLM\Software\MyCo
+
+reg ADD HKLM\Software\MyCo /v Data /t REG_BINARY /d fe340ead
+添加一个值(键名: Data，键型: REG_BINARY，键值: fe340ead)
+
+/f：强制/无需确认
 ```
 
 右键菜单的清理，注册表路径

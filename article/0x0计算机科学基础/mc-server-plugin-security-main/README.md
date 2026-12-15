@@ -1,3 +1,7 @@
+---
+created: 2026-09-11T12:02
+updated: 2026-12-05T23:26
+---
 # mc-server-plugin-security
 
 **我的世界（Minecraft）服务器插件安全经验库——AuthMe 0day、登录绕过、session 劫持、ForceOp、插件消息伪造、权限漏洞、jar 静态检查、插件版本比对与升级选型，全部脱敏。**

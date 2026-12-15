@@ -16,7 +16,7 @@ python -m http.server 8123
 1. 把 Markdown 放进分类目录，例如 `article/0x0计算机科学基础/新笔记.md`。
 2. 图片放在文章旁的图片目录，并在 Markdown 中使用相对路径，例如
    `![截图](新笔记_image/shot.png)`。
-3. 提交 Markdown、图片并推送到 `main`。
+3. 提交 Markdown、图片并推送到 `main`。文章开头的 YAML front matter（如 `created`、`updated`）只作元数据，不会显示在正文。
 
 推送到 `main` 后，`.github/workflows/refresh-index.yml` 会自动运行索引脚本，
 把更新后的 `articles.json` 提交回仓库；GitHub Pages 随后重新部署。
@@ -29,8 +29,8 @@ python tools/generate_articles.py
 ```
 
 `articles.json` 提供标题、摘要、标签、阅读时间、封面和日期；摘要取正文首段，
-标签按关键词自动匹配。目录页读取 `article/` 的一级子目录作为大类，文章放在哪个
-文件夹就归到哪个大类，无需手工维护。大类默认收起，点击展开文章列表，并且同一
+标签按关键词自动匹配。目录页读取 `article/` 的一级子目录作为大类，大类内可再建子目录分层；
+含 `README.md` 或 `SKILL.md` 的资料目录不收录为笔记。大类默认收起，点击展开文章列表，并且同一
 时间只展开一个大类，避免文章多了以后页面过长。生成脚本会保留已有文章的日期，因此 CI
 检出不会把全部文章日期改成当天；新文章的日期取首次生成时间。首页按年份、月份归档，
 年份可展开；分类页按文章标签汇总全部笔记，点击标签即可筛选对应文章。标签固定为

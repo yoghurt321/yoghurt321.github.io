@@ -132,6 +132,20 @@ def previous_dates() -> dict[str, str]:
     return dates
 
 
+def article_files(category_dir: Path) -> list[Path]:
+    files: list[Path] = []
+    for md in sorted(category_dir.rglob("*.md")):
+        parts = md.relative_to(category_dir).parts
+        if any(part.startswith(".") or part.startswith("image_") or part.endswith("_image") for part in parts[:-1]):
+            continue
+        if len(parts) > 1:
+            top = category_dir / parts[0]
+            if (top / "README.md").exists() or (top / "SKILL.md").exists():
+                continue
+        files.append(md)
+    return files
+
+
 def build() -> list[dict]:
     articles = []
     if not ARTICLE_DIR.exists():
@@ -140,7 +154,7 @@ def build() -> list[dict]:
     for category_dir in sorted(ARTICLE_DIR.iterdir()):
         if not category_dir.is_dir():
             continue
-        for md in sorted(category_dir.glob("*.md")):
+        for md in article_files(category_dir):
             raw = md.read_text(encoding="utf-8-sig", errors="replace")
             title = md.stem.strip()
             excerpt = first_paragraph(raw)

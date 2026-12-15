@@ -602,8 +602,9 @@
       return;
     }
     marked.use({ gfm: true, breaks: false });
+    const source = markdown.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
     const content = dom.postContent;
-    content.innerHTML = marked.parse(markdown);
+    content.innerHTML = marked.parse(source);
     const baseDir = article.path.slice(0, article.path.lastIndexOf('/') + 1);
 
     fixAssets(content, baseDir, article.hash);
@@ -616,7 +617,7 @@
     if (!content.textContent.trim()) {
       content.innerHTML = '<p class="post-empty">暂无内容</p>';
     }
-    maybeTypesetMath(markdown, content);
+    maybeTypesetMath(source, content);
     measurePost();
     updateReadingProgress();
   }

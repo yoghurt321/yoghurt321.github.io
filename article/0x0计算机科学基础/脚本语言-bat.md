@@ -1,3 +1,7 @@
+---
+created: 2025-09-21T16:23
+updated: 2026-12-15T10:58
+---
 
 > [!NOTE] 常见问题
 > 关于中文显示乱码的问题
@@ -29,7 +33,7 @@ set "java8_path=java8"
 set "tool_path=ExploitGUI.jar"
 start "" "%java8_path%" -noverify -javaagent:CrackAgent1.jar -javaagent:%tool_path% -jar %tool_path%
 ```
-### 例-3
+### 例3-burpsuite的启动脚本
 ```bat
 start "burpsuite" /B "javaw.exe" -XX:+UseG1GC -XX:+UseStringDeduplication -XX:MaxGCPauseMillis=200 -XX:+IgnoreUnrecognizedVMOptions -XX:MaxRAMPercentage=50 -Dfile.encoding=UTF-8 -noverify -javaagent:BurpKeygenCN.jar=loader,hanizfy --add-opens=java.desktop/javax.swing=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-opens=java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED --add-opens=java.base/jdk.internal.org.objectweb.asm.Opcodes=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -jar "%~dp0burpsuite_pro.jar" %*
 timeout /t 2 >nul

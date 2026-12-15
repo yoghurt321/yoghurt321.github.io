@@ -1,3 +1,7 @@
+---
+created: 2024-10-28T20:25
+updated: 2026-12-05T23:26
+---
 # 前置知识
 
 mysql、mssql、mariadb、oracle、postgresql

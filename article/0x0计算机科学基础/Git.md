@@ -1,3 +1,7 @@
+---
+created: 2025-03-20T09:07
+updated: 2026-12-12T16:47
+---
 ### 安装
 
 ```
@@ -64,7 +68,7 @@ git clone https://github.com/xxx/xxx.git
 ```
 ##### 从零开始
 1. github上创建仓库
-![image-20250320090815741](git_image/image-20250320090815741.png)
+![image-20250320090815741](image_Git/image-20250320090815741.png)
 2. 初始化仓库
 ```
 git init   
@@ -103,10 +107,10 @@ git reset --hard fa2f5a7a6f1b58aa07dc6eabc3f51f87972aeaa1
 ### 身份验证
 Settings → Developer settings → Personal access tokens
 #### HTTPS+PAT令牌创建
-![image-20250320103018481](git_image/image-20250320103018481.png)
-![image-20250320103102874](git_image/image-20250320103102874.png)
+![image-20250320103018481](image_Git/image-20250320103018481.png)
+![image-20250320103102874](image_Git/image-20250320103102874.png)
 用复制的内容替代密码即可
-![image-20250320103321832](git_image/image-20250320103321832.png)
+![image-20250320103321832](image_Git/image-20250320103321832.png)
 在第一次推送代码时根据提示填入
 #### SSH链接+密钥
 ```
