@@ -30,7 +30,7 @@ python tools/generate_articles.py
 
 `articles.json` 提供标题、摘要、标签、阅读时间、封面以及 `created` / `updated` 时间；摘要取正文首段，
 标签按关键词自动匹配。`created` / `updated` 优先读取文章 front matter，缺失时沿用旧索引日期或文件时间。
-首页按 `created` 归入年份、月份并倒序，组内按 `updated` 倒序，行内显示 `created`；目录和分类按 `created` 倒序并显示 `created`。
+首页按 `created` 归入年份、月份并倒序，组内也按 `created` 倒序，行内显示 `created`；右侧「近期更新」按 `updated` 倒序取 6 篇并显示更新日期；目录和分类按 `created` 倒序并显示 `created`。
 目录页读取 `article/` 的一级子目录作为大类，大类内可再建子目录分层；
 含 `README.md` 或 `SKILL.md` 的资料目录不收录为笔记。大类默认收起，点击展开文章列表，并且同一
 时间只展开一个大类，避免文章多了以后页面过长。首页按年份、月份归档，年份可展开；

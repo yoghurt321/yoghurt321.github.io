@@ -34,6 +34,7 @@
   const dom = {
     nav: $('#nav'),
     archive: $('#archiveList'),
+    recent: $('#recentList'),
     home: $('#view-home'),
     directory: $('#view-directory'),
     dirSections: $('#dirSections'),
@@ -145,6 +146,7 @@
     setCount('chars', Math.round(totalChars / 1000));
     setCount('tags', counts.size);
     renderArchive();
+    renderRecent();
   }
 
   /* ---------------- home archive ---------------- */
@@ -168,7 +170,7 @@
           .map(([month, items]) => ({
             month,
             label: month === '--' ? '日期未知' : `${Number(month)} 月`,
-            items: items.slice().sort(byUpdated),
+            items: items.slice().sort(byCreated),
           }));
         return { year, count: groups.reduce((sum, group) => sum + group.items.length, 0), months: groups };
       });
@@ -180,6 +182,23 @@
       <span class="archive-link-main"><strong>${esc(article.title)}</strong></span>
       <time class="archive-date" datetime="${esc(date)}">${esc(date ? fmtDate(date) : '—')}</time>
     </a>`;
+  }
+
+  function renderRecent() {
+    if (!dom.recent) return;
+    const recent = [...state.articles].sort(byUpdated).slice(0, 6);
+    if (!recent.length) {
+      dom.recent.innerHTML = '<p class="recent-empty">还没有更新。</p>';
+      return;
+    }
+    dom.recent.innerHTML = recent.map((article) => {
+      const updated = article.updated || article.created || '';
+      const day = updated.slice(0, 10);
+      return `<a class="recent-link" href="${postHash(article.path)}">
+        <strong>${esc(article.title)}</strong>
+        <time datetime="${esc(updated)}">${esc(day ? fmtDate(day) : '—')}</time>
+      </a>`;
+    }).join('');
   }
 
   function renderArchive() {
