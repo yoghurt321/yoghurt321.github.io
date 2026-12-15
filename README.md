@@ -28,14 +28,14 @@ python -m http.server 8123
 python tools/generate_articles.py
 ```
 
-`articles.json` 提供标题、摘要、标签、阅读时间、封面和日期；摘要取正文首段，
-标签按关键词自动匹配。目录页读取 `article/` 的一级子目录作为大类，大类内可再建子目录分层；
+`articles.json` 提供标题、摘要、标签、阅读时间、封面以及 `created` / `updated` 时间；摘要取正文首段，
+标签按关键词自动匹配。`created` / `updated` 优先读取文章 front matter，缺失时沿用旧索引日期或文件时间。
+首页按 `updated` 归入年份、月份并倒序，行内显示 `created`；目录和分类按 `created` 倒序并显示 `created`。
+目录页读取 `article/` 的一级子目录作为大类，大类内可再建子目录分层；
 含 `README.md` 或 `SKILL.md` 的资料目录不收录为笔记。大类默认收起，点击展开文章列表，并且同一
-时间只展开一个大类，避免文章多了以后页面过长。生成脚本会保留已有文章的日期，因此 CI
-检出不会把全部文章日期改成当天；新文章的日期取首次生成时间。首页按年份、月份归档，
-年份可展开；分类页按文章标签汇总全部笔记，点击标签即可筛选对应文章。标签固定为
-上线的 9 个，不再自动产生新标签。想调整匹配关键词，修改 `tools/generate_articles.py`
-中的 `TAG_RULES`。
+时间只展开一个大类，避免文章多了以后页面过长。首页按年份、月份归档，年份可展开；
+分类页按文章标签汇总全部笔记，点击标签即可筛选对应文章。标签固定为上线的 9 个，不再自动产生新标签。
+想调整匹配关键词，修改 `tools/generate_articles.py` 中的 `TAG_RULES`。
 
 工作流也可以在 GitHub 的 Actions 页面手动触发（Refresh article index → Run workflow）。
 

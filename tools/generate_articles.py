@@ -118,18 +118,45 @@ def first_image(raw: str) -> str:
     return ""
 
 
-def previous_dates() -> dict[str, str]:
+def front_matter(raw: str) -> dict[str, str]:
+    match = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", raw, flags=re.S)
+    if not match:
+        return {}
+    fields = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            fields[key.strip()] = value.strip().strip("\"'")
+    return fields
+
+
+def iso_date(value: str) -> str:
+    match = re.search(r"\d{4}-\d{2}-\d{2}", value or "")
+    return match.group(0) if match else ""
+
+
+def iso_timestamp(value: str) -> str:
+    match = re.search(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?", value or "")
+    return match.group(0).replace(" ", "T") if match else ""
+
+
+def previous_meta() -> dict[str, dict[str, str]]:
     try:
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    dates = {}
+    meta = {}
     for item in data.get("articles", []):
         path = item.get("path")
-        date = item.get("date")
-        if isinstance(path, str) and isinstance(date, str):
-            dates[path] = date
-    return dates
+        if not isinstance(path, str):
+            continue
+        created = item.get("created") or item.get("date")
+        updated = item.get("updated") or created
+        meta[path] = {
+            "created": created if isinstance(created, str) else "",
+            "updated": updated if isinstance(updated, str) else "",
+        }
+    return meta
 
 
 def article_files(category_dir: Path) -> list[Path]:
@@ -150,12 +177,13 @@ def build() -> list[dict]:
     articles = []
     if not ARTICLE_DIR.exists():
         return articles
-    known_dates = previous_dates()
+    known = previous_meta()
     for category_dir in sorted(ARTICLE_DIR.iterdir()):
         if not category_dir.is_dir():
             continue
         for md in article_files(category_dir):
             raw = md.read_text(encoding="utf-8-sig", errors="replace")
+            fm = front_matter(raw)
             title = md.stem.strip()
             excerpt = first_paragraph(raw)
             if len(excerpt) < 8:
@@ -165,6 +193,11 @@ def build() -> list[dict]:
                 excerpt = excerpt[:147].rstrip() + "…"
             stat = md.stat()
             relative = md.relative_to(ROOT).as_posix()
+            fallback_created = known.get(relative, {}).get("created") or time.strftime(
+                "%Y-%m-%d", time.localtime(stat.st_mtime)
+            )
+            created = iso_date(fm.get("created", "")) or fallback_created
+            updated = iso_timestamp(fm.get("updated", "")) or known.get(relative, {}).get("updated") or created
             articles.append(
                 {
                     "title": title,
@@ -174,13 +207,13 @@ def build() -> list[dict]:
                     "tags": pick_tags(title, raw),
                     "excerpt": excerpt,
                     "cover": first_image(raw),
-                    "date": known_dates.get(relative)
-                    or time.strftime("%Y-%m-%d", time.localtime(stat.st_mtime)),
+                    "created": created,
+                    "updated": updated,
                     "minutes": reading_time(raw),
                     "chars": len(CJK.findall(strip_markdown(raw))) + len(LATIN_WORD.findall(strip_markdown(raw))),
                 }
             )
-    articles.sort(key=lambda a: (a["date"], a["title"]), reverse=True)
+    articles.sort(key=lambda a: (a["created"], a["title"]), reverse=True)
     return articles
 
 

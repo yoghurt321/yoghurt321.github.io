@@ -2,507 +2,6 @@
   "count": 46,
   "articles": [
     {
-      "title": "常见数据库漏洞利用",
-      "path": "article/0x2漏洞利用指南/常见数据库漏洞利用.md",
-      "hash": "781104707b",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "Linux",
-        "脚本"
-      ],
-      "excerpt": "以下所有实验环境都为train平台的环境。 登录命令： fscan扫描发现redis未授权 msf爆破发现redis未授权 在redis以root权限运行时可以写crontab来执行命令反弹shell。",
-      "cover": "image_常见数据库漏洞利用/1661527037437-8bae2b8d-63d1-4e2b-aa86-11d6afa10eaa-497998.png",
-      "date": "2026-12-12",
-      "minutes": 9,
-      "chars": 2905
-    },
-    {
-      "title": "任意文件写入-压缩包构造指南",
-      "path": "article/0x2漏洞利用指南/任意文件写入-压缩包构造指南.md",
-      "hash": "59e075ef84",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "开发",
-        "Linux"
-      ],
-      "excerpt": "https://github.com/san8383/CVE-2025-55188-7z-POC tar包需要经过校验，而最主要的是校验文件size大小和checksum校验和",
-      "cover": "image_任意文件写入-压缩包构造指南/image-20250824225416211.png",
-      "date": "2026-12-12",
-      "minutes": 2,
-      "chars": 391
-    },
-    {
-      "title": "shodan",
-      "path": "article/0x1信息收集指南/shodan.md",
-      "hash": "e27849bdb1",
-      "category": "0x1信息收集指南",
-      "tags": [
-        "网络",
-        "Linux",
-        "安全"
-      ],
-      "excerpt": "国家代码(ISO 3166-1)，用来标志国家的一组缩写或符号 查找特定国家的10个IP地址服务 筛选只查看IP字段 筛选查看IP和端口",
-      "cover": "image_shodan/image-20241124160103371.png",
-      "date": "2026-12-12",
-      "minutes": 2,
-      "chars": 392
-    },
-    {
-      "title": "Windows权限维持",
-      "path": "article/0x3内网渗透指南/权限维持/Windows权限维持.md",
-      "hash": "b6a3f03bd9",
-      "category": "0x3内网渗透指南",
-      "tags": [
-        "Windows",
-        "系统",
-        "脚本"
-      ],
-      "excerpt": "使用python新建shell 微软官方 Sysinternals 套件，集中展示计划任务、服务、注册表 Run 项、组策略脚本等几乎所有自启动位置。 关键操作：Options → 勾选 Hide Microsoft entries，过滤微软签名项，暴露第三方/可疑配置。 选中条目后可用 Ju…",
-      "cover": "",
-      "date": "2026-12-12",
-      "minutes": 6,
-      "chars": 2097
-    },
-    {
-      "title": "Linux权限维持",
-      "path": "article/0x3内网渗透指南/权限维持/Linux权限维持.md",
-      "hash": "eb4445196b",
-      "category": "0x3内网渗透指南",
-      "tags": [
-        "网络",
-        "Linux",
-        "开发"
-      ],
-      "excerpt": "我们可以直接简单的把权限维持理解为我们在目标上安装了一个后门，权限维持的目的是保证自己的权限不会掉，能够持续控制住目标。 权限维持的一个重要前提是获取到高权限（root），才能进行后续的添加用户、公钥等操作 用户后门 添加普通用户 在/etc/passwd或/etc/shadow中直接添加对应…",
-      "cover": "image_Linux权限维持/1703213859233-beca5673-9f89-46a2-9168-c1ba575ba6b1-632399.png",
-      "date": "2026-12-12",
-      "minutes": 9,
-      "chars": 3283
-    },
-    {
-      "title": "JWT安全测试",
-      "path": "article/0x2漏洞利用指南/JWT安全测试.md",
-      "hash": "2b42d45747",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "开发",
-        "网络"
-      ],
-      "excerpt": "JWS：Signed JWT，签名过的JWT JWK：JWT的密钥，也就是我们常说的SECRET JWKS：一个包含一组 JWK 的 JSON 对象 JWE：Encrypted JWT部分payload经过加密的JWT X.509标准：X.509标准是密码学里公钥证书的格式标准，包括TLS/S…",
-      "cover": "image_JWT安全测试/image-20250613231630946.png",
-      "date": "2026-12-12",
-      "minutes": 7,
-      "chars": 2222
-    },
-    {
-      "title": "Docker安全测试",
-      "path": "article/0x2漏洞利用指南/Docker安全测试.md",
-      "hash": "9e3280eee8",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "系统",
-        "Docker",
-        "Linux"
-      ],
-      "excerpt": "Docker是一个客户端服务器(C/S) 架构程序。Docker 客户端只需要向Docker服务器或者守护进程发出请求，服务器或者守护进程将完成所有工作并返回结果。Docker 提供了一个命令行工具以及一整套RESTful API。你可以在同一台宿主机上运行Docker守护进程和客户端，也可以…",
-      "cover": "image_Docker安全测试/1612768197938-514f4732-d2ef-4c3b-92b0-c871d8d86adb.png",
-      "date": "2026-12-12",
-      "minutes": 8,
-      "chars": 2546
-    },
-    {
-      "title": "网页常规安全测试",
-      "path": "article/0x2漏洞利用指南/网页常规安全测试.md",
-      "hash": "ce9b9d6005",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全"
-      ],
-      "excerpt": "tomcat、IIS、Nginx、Apache、weblogicd等 mysql、sqlsever、mangodb、postgresql、oracle等",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 2,
-      "chars": 482
-    },
-    {
-      "title": "社工思路",
-      "path": "article/0x1信息收集指南/社工思路.md",
-      "hash": "752ca0d2db",
-      "category": "0x1信息收集指南",
-      "tags": [
-        "网络",
-        "开发"
-      ],
-      "excerpt": "上一页网站架构和指纹识别下一页其他信息 最后更新于2年前",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 105
-    },
-    {
-      "title": "渗透测试手册WEB安全漏洞",
-      "path": "article/0x2漏洞利用指南/渗透测试手册WEB安全漏洞.md",
-      "hash": "1aed4a29b1",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "网络",
-        "Linux"
-      ],
-      "excerpt": "作者 moonsec 暗月全栈渗透测试培训文档 博客 www.moonsec.com 暗月全栈渗透测试 1.1. 与 mysql 注入的相关知识.. .12",
-      "cover": "image_渗透测试手册WEB安全漏洞/53effea42e6fef3eceebb2b02932e112c544e030c694218d6f72268dc1fa8ea4.jpg",
-      "date": "2026-12-05",
-      "minutes": 137,
-      "chars": 45029
-    },
-    {
-      "title": "文件上传漏洞测试指南",
-      "path": "article/0x2漏洞利用指南/文件上传漏洞测试指南.md",
-      "hash": "7283e3b6f2",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "系统",
-        "脚本"
-      ],
-      "excerpt": "代码可解析 + 路径可访问 上传路径可控 上传路径可控 + 任意路径访问(可以找目标文件位置) 该利用方式仅限Linux操作系统，Linux与Windows不同的⼀点是，当程序被执⾏后，程序⽂件已经完全载⼊到内存中，硬 盘上⽂件是可以删除的(常常被僵⽊蠕利⽤)。",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 333
-    },
-    {
-      "title": "微信小程序安全测试",
-      "path": "article/0x2漏洞利用指南/微信小程序安全测试.md",
-      "hash": "a7d874f313",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "开发",
-        "网络"
-      ],
-      "excerpt": "正常情况下，应该是下面这种格式，大概六七成的情况下，都是这种格式。 sessionkey任意登录三要素, 必须具备以下三个值，缺一不可！",
-      "cover": "微信小程序安全测试_image/image-2025012009213721.png",
-      "date": "2026-12-05",
-      "minutes": 2,
-      "chars": 608
-    },
-    {
-      "title": "常用端口安全测试",
-      "path": "article/0x2漏洞利用指南/常用端口安全测试.md",
-      "hash": "3672c24254",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "网络",
-        "安全",
-        "系统"
-      ],
-      "excerpt": "FTP通常用作对远程服务器进行管理，典型应用就是对web系统进行管理。一旦FTP密码泄露就直接威胁web系统安全，甚至黑客通过提权可以直接控制服务器。这里剖析渗透FTP服务器的几种方法。",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 15,
-      "chars": 5225
-    },
-    {
-      "title": "安防设备漏洞利用",
-      "path": "article/0x2漏洞利用指南/安防设备漏洞利用.md",
-      "hash": "492eea2c96",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "网络",
-        "开发"
-      ],
-      "excerpt": "本文档仅供学习和研究使用,请勿使用文中的技术源码用于非法用途,任何人造成的任何负面影响,与本人无关. 身份与访问控制 堡垒机",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 5,
-      "chars": 1371
-    },
-    {
-      "title": "地图api泄露利用",
-      "path": "article/0x2漏洞利用指南/地图api泄露利用.md",
-      "hash": "8633585f64",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "网络",
-        "Linux",
-        "安全"
-      ],
-      "excerpt": "详细的利用方式和参数意思都会在官方文档中写明，更多地图key的利用方式可参照下方给出的各家的开发文档&帮助说明 https://lbs.amap.com/api/cooperation/jkd",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 136
-    },
-    {
-      "title": "信息收集指南",
-      "path": "article/0x1信息收集指南/信息收集指南.md",
-      "hash": "4858e394b8",
-      "category": "0x1信息收集指南",
-      "tags": [
-        "网络",
-        "安全",
-        "开发"
-      ],
-      "excerpt": "IP、端口、域名、子域名、基本目录、敏感目录文件、网站功能点、相关邮箱、电话、人物信息(法人、联系人等)、泄露的网站源码、应用或站点的默认账户密码和万能密码、网站的指纹信息(操作系统、数据库类型、WEB容器/中间件、WEB服务端语言、开发框架、WEB应用、前端框架、插件等第三方内容等)、边缘业…",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 15,
-      "chars": 5345
-    },
-    {
-      "title": "业务逻辑缺陷测试指南",
-      "path": "article/0x2漏洞利用指南/业务逻辑缺陷测试指南.md",
-      "hash": "78c575132f",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "Android",
-        "系统"
-      ],
-      "excerpt": "并发测试主要测试场景： 签到、每天领积分，点赞，评论点赞处等，测试是否并发发送请求服务器可多次响应 测试建议： 单次复现 ≤ 60s，串行做 5 次足够。竞态并发 50–100，绝不 1000+。短信 / 邮件不限速这种，发到自己手机 5–10 次为止。 并发点赞测试 Bp抓包点赞数据包，发送…",
-      "cover": "0x2%E6%BC%8F%E6%B4%9E%E5%88%A9%E7%94%A8%E6%8C%87%E5%8D%97/image_%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E7%BC%BA%E9%99%B7%E6%B5%8B%E8%AF%95%E6%8C%87%E5%8D%97/bc6604384d4258baf4f2ad909900664f_MD5.jpg",
-      "date": "2026-12-05",
-      "minutes": 3,
-      "chars": 815
-    },
-    {
-      "title": "一些小技巧(bypass)",
-      "path": "article/0x2漏洞利用指南/一些小技巧(bypass).md",
-      "hash": "e14a479d6b",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "网络",
-        "Linux",
-        "脚本"
-      ],
-      "excerpt": "Windows Linux 利用@ 利用反斜杠 利用# 利用子域名 利用畸形url 利用跳转IP 利用xip.io绕过",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 60
-    },
-    {
-      "title": "WebAPI安全测试",
-      "path": "article/0x2漏洞利用指南/WebAPI安全测试.md",
-      "hash": "3438e111a2",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全"
-      ],
-      "excerpt": "Web API (Web Application Programming Interface) 是一种允许不同的软件应用程序通过互联网进行通信和数据交换的接口",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 73
-    },
-    {
-      "title": "WSL",
-      "path": "article/0x0计算机科学基础/WSL.md",
-      "hash": "750dbbe5d2",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "Linux",
-        "网络",
-        "脚本"
-      ],
-      "excerpt": "重启 https://mirrors.tuna.tsinghua.edu.cn/ubuntu-cloud-images/wsl/jammy/20250318/ubuntu-jammy-wsl-amd64-ubuntu22.04lts.rootfs.tar.gz",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 78
-    },
-    {
-      "title": "SSRF服务端请求伪造测试指南",
-      "path": "article/0x2漏洞利用指南/SSRF服务端请求伪造测试指南.md",
-      "hash": "de64ef22d7",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "网络",
-        "系统"
-      ],
-      "excerpt": "计算机场景下的协议常常指的是通信协议（⽹络协议）。⽹络协议是通信计算机双⽅必须共同 遵从的⼀组约定。如怎么样建⽴连接、怎么样互相识别等。只有遵守这个约定，计算机之间才 能相互通信交流",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 4,
-      "chars": 1231
-    },
-    {
-      "title": "OpenSSL",
-      "path": "article/0x0计算机科学基础/OpenSSL.md",
-      "hash": "27f1aee02f",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "安全",
-        "系统",
-        "脚本"
-      ],
-      "excerpt": "openssl是一个开源的加密工具包，提供了各种加密、解密、签名、验证等功能 MD5是一种常用的哈希算法，它将任意长度的输入数据转换为固定长度的输出（通常是128位的哈希值）",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 215
-    },
-    {
-      "title": "OAuth2.0漏洞测试指南",
-      "path": "article/0x2漏洞利用指南/OAuth2.0漏洞测试指南.md",
-      "hash": "067c95af74",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "网络",
-        "系统"
-      ],
-      "excerpt": "OAuth 2.0 最初是作为在应用程序之间共享特定数据访问权限的一种方式而开发的。它的工作原理是定义三个不同方（即客户端应用程序、资源所有者和 OAuth 服务提供商）之间的一系列交互",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 6,
-      "chars": 2074
-    },
-    {
-      "title": "IDOR越权漏洞",
-      "path": "article/0x2漏洞利用指南/IDOR越权漏洞.md",
-      "hash": "522af36d20",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "网络",
-        "Linux"
-      ],
-      "excerpt": "越权是指一个用户或者角色在系统中执行超出其权限范围的操作。常见的例子包括未经授权的访问、修改或删除其他用户的数据，或者执行超出其角色权限的操作。",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 3,
-      "chars": 999
-    },
-    {
-      "title": "Fuzzing模糊测试安全测试",
-      "path": "article/0x2漏洞利用指南/Fuzzing模糊测试安全测试.md",
-      "hash": "31a566b6c8",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全"
-      ],
-      "excerpt": "模糊测试 本质上就是对系统中可能包含的接口、路径、参数、功能点等进行“遍历”，使用对应的字典测试对应的漏洞点，所以重点是字典，而是否有漏洞则取决于测试思路，找到一处测试点结合对应的字典才是模糊测试的精髓。",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 170
-    },
-    {
-      "title": "Docker",
-      "path": "article/0x0计算机科学基础/Docker.md",
-      "hash": "b50dd09fa2",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "Docker",
-        "系统",
-        "网络"
-      ],
-      "excerpt": "Docker的常见用法及项目的安装备忘录 docker-compose（带横杠）：这是 Compose V1 的原始命令。它最初用 Python 编写，是一个独立的工具。 docker compose（带空格）：这是 Compose V2 及后续版本的标准命令。从 V2 开始，它被集成到了 D…",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 292
-    },
-    {
-      "title": "ClickJacking单点劫持指南",
-      "path": "article/0x2漏洞利用指南/ClickJacking单点劫持指南.md",
-      "hash": "1e89c9ef12",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全"
-      ],
-      "excerpt": "HTML内联框架元素，表示嵌套的browsing context。它能够将另一个HTML页面嵌入到当前页面中。 选择器 常见的选择器类型有三种：element{}（元素/类型选择器，不带任何符号）、.class{}（类选择器，带.符号）、#id{}（ID选择器，带#符号）",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 3,
-      "chars": 1077
-    },
-    {
-      "title": "CSRF客户端请求伪造测试指南",
-      "path": "article/0x2漏洞利用指南/CSRF客户端请求伪造测试指南.md",
-      "hash": "361ee9e9e6",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全"
-      ],
-      "excerpt": "利用方式",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 1,
-      "chars": 14
-    },
-    {
-      "title": "CC攻击",
-      "path": "article/0x2漏洞利用指南/CC攻击.md",
-      "hash": "33777dd00d",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "系统",
-        "网络",
-        "开发"
-      ],
-      "excerpt": "CC 攻击是一种典型的应用层（Layer 7）拒绝服务攻击。它的核心机制是利用大量被控制的计算机（僵尸网络），发送看似合法但具有高度资源消耗特性的请求，以耗尽目标服务器的计算资源，从而达到拒绝服务（Denial of Service）的目的。",
-      "cover": "",
-      "date": "2026-12-05",
-      "minutes": 3,
-      "chars": 891
-    },
-    {
-      "title": "操作系统-编程与环境变量",
-      "path": "article/0x0计算机科学基础/操作系统-编程与环境变量.md",
-      "hash": "12b5e6c830",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "开发",
-        "系统",
-        "脚本"
-      ],
-      "excerpt": "安同时安装多个版本的python，将python.exe修改为对应版本的pythonxx.exe，pip3.exe修改为pip3x.exe",
-      "cover": "",
-      "date": "2026-11-30",
-      "minutes": 2,
-      "chars": 557
-    },
-    {
-      "title": "SQL注入测试指南",
-      "path": "article/0x2漏洞利用指南/SQL注入测试指南.md",
-      "hash": "7cf9b52e29",
-      "category": "0x2漏洞利用指南",
-      "tags": [
-        "安全",
-        "网络",
-        "Linux"
-      ],
-      "excerpt": "mysql、mssql、mariadb、oracle、postgresql 1.单行注释符\"#\" 2.单行注释符\"--\" 在url编码中表现为\"--+\"，浏览器中空格符号会被处理掉，用+替代",
-      "cover": "",
-      "date": "2026-11-30",
-      "minutes": 10,
-      "chars": 2963
-    },
-    {
-      "title": "Git",
-      "path": "article/0x0计算机科学基础/Git.md",
-      "hash": "09fcdc3501",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "开发",
-        "网络",
-        "系统"
-      ],
-      "excerpt": "绑定远程仓库 将生成的公钥上传到github进行绑定即可 开发 普通 Fork 流程 在网页上 Fork 仓库 克隆（Clone）你自己的复制品",
-      "cover": "image_Git/image-20250320090815741.png",
-      "date": "2026-11-29",
-      "minutes": 1,
-      "chars": 332
-    },
-    {
       "title": "ADB",
       "path": "article/0x0计算机科学基础/ADB.md",
       "hash": "effea4181d",
@@ -513,25 +12,10 @@
       ],
       "excerpt": "连接设备 如何把电脑上的文件或文件夹传到设备里面？ 如何把设备里面的文件或文件夹传到电脑上？ 安装APK 卸载APK",
       "cover": "",
-      "date": "2026-11-25",
+      "created": "2026-11-25",
+      "updated": "2026-12-15T13:05",
       "minutes": 1,
       "chars": 70
-    },
-    {
-      "title": "操作系统基础-Linux",
-      "path": "article/0x0计算机科学基础/操作系统基础-Linux.md",
-      "hash": "4f042d06ee",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "Linux",
-        "系统",
-        "网络"
-      ],
-      "excerpt": "真正的 Linux 指的是系统内核，而我们常说的 Linux 指的是\"发行版完整的包含一些基础软件的操作系统\" 其中 Bash 是目前最常用的 Shell 。MacOS 中的默认 Shell 就是 Bash 。 通过执行 echo $SHELL 命令可以查看到当前正在使用的 Shell 。还可…",
-      "cover": "",
-      "date": "2026-08-24",
-      "minutes": 11,
-      "chars": 3715
     },
     {
       "title": "操作系统-网络通讯",
@@ -545,9 +29,26 @@
       ],
       "excerpt": "在OSI的7层中，会话层（Session Layer）和表示层（Presentation Layer）在实际的互联网应用中，并没有独立存在的必要，功能被分散了。 在OSI七层看来：你打开浏览器（应用层）-> 数据要加密（表示层）-> 建立会话通道（会话层）-> 可靠传输（传输层）-> 路由寻址…",
       "cover": "",
-      "date": "2026-08-10",
+      "created": "2026-07-18",
+      "updated": "2026-12-06T18:07",
       "minutes": 3,
       "chars": 849
+    },
+    {
+      "title": "Adb & Android Studio",
+      "path": "article/0x0计算机科学基础/Adb & Android Studio.md",
+      "hash": "541c803f1e",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Android",
+        "脚本"
+      ],
+      "excerpt": "OEM启动 · 写入指纹(Pixel 9 Pro) · Pixel4的指纹 · adb reboot",
+      "cover": "",
+      "created": "2026-06-07",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 15
     },
     {
       "title": "常见问题与惯例",
@@ -561,9 +62,95 @@
       ],
       "excerpt": "找到对应磁盘的编号x 再次弹出设备即可 Win10更新禁用 服务 win+R→services.msc Windows Update→常规→启动类型→设置为禁用 Windows Update→恢复→第一次失败→设置为无操作 在此事件之后重置失败计数→设置为9999天 应用→确定 组策略 win…",
       "cover": "image_常见问题与惯例/image-20251014170721697.png",
-      "date": "2026-08-10",
+      "created": "2026-05-31",
+      "updated": "2026-12-05T23:26",
       "minutes": 3,
       "chars": 816
+    },
+    {
+      "title": "渗透测试手册WEB安全漏洞",
+      "path": "article/0x2漏洞利用指南/渗透测试手册WEB安全漏洞.md",
+      "hash": "1aed4a29b1",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "网络",
+        "Linux"
+      ],
+      "excerpt": "作者 moonsec 暗月全栈渗透测试培训文档 博客 www.moonsec.com 暗月全栈渗透测试 1.1. 与 mysql 注入的相关知识.. .12",
+      "cover": "image_渗透测试手册WEB安全漏洞/53effea42e6fef3eceebb2b02932e112c544e030c694218d6f72268dc1fa8ea4.jpg",
+      "created": "2026-05-01",
+      "updated": "2026-12-05T23:26",
+      "minutes": 137,
+      "chars": 45029
+    },
+    {
+      "title": "一些小技巧(bypass)",
+      "path": "article/0x2漏洞利用指南/一些小技巧(bypass).md",
+      "hash": "e14a479d6b",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "网络",
+        "Linux",
+        "脚本"
+      ],
+      "excerpt": "Windows Linux 利用@ 利用反斜杠 利用# 利用子域名 利用畸形url 利用跳转IP 利用xip.io绕过",
+      "cover": "",
+      "created": "2026-03-26",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 60
+    },
+    {
+      "title": "WSL",
+      "path": "article/0x0计算机科学基础/WSL.md",
+      "hash": "750dbbe5d2",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Linux",
+        "网络",
+        "脚本"
+      ],
+      "excerpt": "重启 https://mirrors.tuna.tsinghua.edu.cn/ubuntu-cloud-images/wsl/jammy/20250318/ubuntu-jammy-wsl-amd64-ubuntu22.04lts.rootfs.tar.gz",
+      "cover": "",
+      "created": "2026-03-20",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 78
+    },
+    {
+      "title": "安防设备漏洞利用",
+      "path": "article/0x2漏洞利用指南/安防设备漏洞利用.md",
+      "hash": "492eea2c96",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "网络",
+        "开发"
+      ],
+      "excerpt": "本文档仅供学习和研究使用,请勿使用文中的技术源码用于非法用途,任何人造成的任何负面影响,与本人无关. 身份与访问控制 堡垒机",
+      "cover": "",
+      "created": "2026-03-03",
+      "updated": "2026-12-05T23:26",
+      "minutes": 5,
+      "chars": 1371
+    },
+    {
+      "title": "CC攻击",
+      "path": "article/0x2漏洞利用指南/CC攻击.md",
+      "hash": "33777dd00d",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "系统",
+        "网络",
+        "开发"
+      ],
+      "excerpt": "CC 攻击是一种典型的应用层（Layer 7）拒绝服务攻击。它的核心机制是利用大量被控制的计算机（僵尸网络），发送看似合法但具有高度资源消耗特性的请求，以耗尽目标服务器的计算资源，从而达到拒绝服务（Denial of Service）的目的。",
+      "cover": "",
+      "created": "2025-11-24",
+      "updated": "2026-12-05T23:26",
+      "minutes": 3,
+      "chars": 891
     },
     {
       "title": "可执行程序编译指南",
@@ -577,9 +164,25 @@
       ],
       "excerpt": "预处理 (Preprocessing)、编译 (Compilation)、汇编 (Assembly)、链接 (Linking)",
       "cover": "image_可执行程序编译指南/image-20251114121904293.png",
-      "date": "2026-08-10",
+      "created": "2025-11-14",
+      "updated": "2026-12-05T23:26",
       "minutes": 1,
       "chars": 341
+    },
+    {
+      "title": "小米电视去广告",
+      "path": "article/0x0计算机科学基础/小米电视去广告.md",
+      "hash": "c4be720a64",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "网络"
+      ],
+      "excerpt": "路由器或网关中改dns",
+      "cover": "image_小米电视去广告/image-20251023160943024.png",
+      "created": "2025-10-23",
+      "updated": "2026-12-12T16:47",
+      "minutes": 1,
+      "chars": 20
     },
     {
       "title": "脚本语言-vbs",
@@ -593,7 +196,8 @@
       ],
       "excerpt": "WS.AppActivate \"weixin\"：尝试激活(即把焦点切换到最前面)标题栏包含 \"weixin\" 文本的窗口，可以使用VS的Spy++的窗口搜索功能查找标题 for i=1 to 20：开始一个循环，重复执行下面的代码块 20 次(i 的值从 1 递增到 20) WS.SendKe…",
       "cover": "",
-      "date": "2026-07-24",
+      "created": "2025-09-24",
+      "updated": "2026-12-05T23:26",
       "minutes": 1,
       "chars": 236
     },
@@ -609,54 +213,27 @@
       ],
       "excerpt": "关于中文显示乱码的问题 将文件的编码保存为ANSI即可解决",
       "cover": "",
-      "date": "2026-07-24",
+      "created": "2025-09-21",
+      "updated": "2026-12-15T10:58",
       "minutes": 1,
       "chars": 62
     },
     {
-      "title": "小米电视去广告",
-      "path": "article/0x0计算机科学基础/小米电视去广告.md",
-      "hash": "c4be720a64",
-      "category": "0x0计算机科学基础",
+      "title": "Windows权限维持",
+      "path": "article/0x3内网渗透指南/权限维持/Windows权限维持.md",
+      "hash": "b6a3f03bd9",
+      "category": "0x3内网渗透指南",
       "tags": [
-        "网络"
-      ],
-      "excerpt": "路由器或网关中改dns",
-      "cover": "image_小米电视去广告/image-20251023160943024.png",
-      "date": "2026-06-11",
-      "minutes": 1,
-      "chars": 20
-    },
-    {
-      "title": "Adb & Android Studio",
-      "path": "article/0x0计算机科学基础/Adb & Android Studio.md",
-      "hash": "541c803f1e",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "Android",
+        "Windows",
+        "系统",
         "脚本"
       ],
-      "excerpt": "OEM启动 · 写入指纹(Pixel 9 Pro) · Pixel4的指纹 · adb reboot",
+      "excerpt": "使用python新建shell 微软官方 Sysinternals 套件，集中展示计划任务、服务、注册表 Run 项、组策略脚本等几乎所有自启动位置。 关键操作：Options → 勾选 Hide Microsoft entries，过滤微软签名项，暴露第三方/可疑配置。 选中条目后可用 Ju…",
       "cover": "",
-      "date": "2026-06-07",
-      "minutes": 1,
-      "chars": 15
-    },
-    {
-      "title": "脚本语言-bash",
-      "path": "article/0x0计算机科学基础/脚本语言-bash.md",
-      "hash": "11e5a78ab5",
-      "category": "0x0计算机科学基础",
-      "tags": [
-        "脚本",
-        "Linux",
-        "系统"
-      ],
-      "excerpt": "脚本解释器，不管选择哪种最后调用的还是/bin/dash ! /bin/bash ! /bin/dash ! /bin/sh",
-      "cover": "",
-      "date": "2026-05-31",
-      "minutes": 2,
-      "chars": 577
+      "created": "2025-09-20",
+      "updated": "2026-12-12T11:45",
+      "minutes": 6,
+      "chars": 2097
     },
     {
       "title": "常见加解密算法",
@@ -670,9 +247,225 @@
       ],
       "excerpt": "MD5是一个非常常见的摘要(hsh)逻辑.其特点就是小巧.速度快.极难被破解，md5依然是国内非常多的互联网公司选择的密码摘 要算法 1.这玩意不可逆.所以.摘要算法就不是一个加密逻辑 2.相同的内容计算出来的摘要应该是一样的 3.不同的内容（哪怕是一丢丢丢丢丢不一样）计算出来的结果差别非常大",
       "cover": "",
-      "date": "2026-05-31",
+      "created": "2025-09-14",
+      "updated": "2026-12-05T23:26",
       "minutes": 4,
       "chars": 1341
+    },
+    {
+      "title": "地图api泄露利用",
+      "path": "article/0x2漏洞利用指南/地图api泄露利用.md",
+      "hash": "8633585f64",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "网络",
+        "Linux",
+        "安全"
+      ],
+      "excerpt": "详细的利用方式和参数意思都会在官方文档中写明，更多地图key的利用方式可参照下方给出的各家的开发文档&帮助说明 https://lbs.amap.com/api/cooperation/jkd",
+      "cover": "",
+      "created": "2025-09-12",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 136
+    },
+    {
+      "title": "常见数据库漏洞利用",
+      "path": "article/0x2漏洞利用指南/常见数据库漏洞利用.md",
+      "hash": "8ecad5e987",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "Linux",
+        "脚本"
+      ],
+      "excerpt": "以下所有实验环境都为train平台的环境。 登录命令： fscan扫描发现redis未授权 msf爆破发现redis未授权 在redis以root权限运行时可以写crontab来执行命令反弹shell。",
+      "cover": "image_常见数据库漏洞利用/1661527037437-8bae2b8d-63d1-4e2b-aa86-11d6afa10eaa-497998.png",
+      "created": "2025-09-03",
+      "updated": "2026-12-15T17:16",
+      "minutes": 9,
+      "chars": 2895
+    },
+    {
+      "title": "文件上传漏洞测试指南",
+      "path": "article/0x2漏洞利用指南/文件上传漏洞测试指南.md",
+      "hash": "7283e3b6f2",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "系统",
+        "脚本"
+      ],
+      "excerpt": "代码可解析 + 路径可访问 上传路径可控 上传路径可控 + 任意路径访问(可以找目标文件位置) 该利用方式仅限Linux操作系统，Linux与Windows不同的⼀点是，当程序被执⾏后，程序⽂件已经完全载⼊到内存中，硬 盘上⽂件是可以删除的(常常被僵⽊蠕利⽤)。",
+      "cover": "",
+      "created": "2025-08-25",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 333
+    },
+    {
+      "title": "任意文件写入-压缩包构造指南",
+      "path": "article/0x2漏洞利用指南/任意文件写入-压缩包构造指南.md",
+      "hash": "59e075ef84",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "开发",
+        "Linux"
+      ],
+      "excerpt": "https://github.com/san8383/CVE-2025-55188-7z-POC tar包需要经过校验，而最主要的是校验文件size大小和checksum校验和",
+      "cover": "image_任意文件写入-压缩包构造指南/image-20250824225416211.png",
+      "created": "2025-08-24",
+      "updated": "2026-12-12T16:49",
+      "minutes": 2,
+      "chars": 391
+    },
+    {
+      "title": "OpenSSL",
+      "path": "article/0x0计算机科学基础/OpenSSL.md",
+      "hash": "27f1aee02f",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "安全",
+        "系统",
+        "脚本"
+      ],
+      "excerpt": "openssl是一个开源的加密工具包，提供了各种加密、解密、签名、验证等功能 MD5是一种常用的哈希算法，它将任意长度的输入数据转换为固定长度的输出（通常是128位的哈希值）",
+      "cover": "",
+      "created": "2025-08-23",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 215
+    },
+    {
+      "title": "SSRF服务端请求伪造测试指南",
+      "path": "article/0x2漏洞利用指南/SSRF服务端请求伪造测试指南.md",
+      "hash": "de64ef22d7",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "网络",
+        "系统"
+      ],
+      "excerpt": "计算机场景下的协议常常指的是通信协议（⽹络协议）。⽹络协议是通信计算机双⽅必须共同 遵从的⼀组约定。如怎么样建⽴连接、怎么样互相识别等。只有遵守这个约定，计算机之间才 能相互通信交流",
+      "cover": "",
+      "created": "2025-08-13",
+      "updated": "2026-12-05T23:26",
+      "minutes": 4,
+      "chars": 1231
+    },
+    {
+      "title": "Fuzzing模糊测试安全测试",
+      "path": "article/0x2漏洞利用指南/Fuzzing模糊测试安全测试.md",
+      "hash": "31a566b6c8",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全"
+      ],
+      "excerpt": "模糊测试 本质上就是对系统中可能包含的接口、路径、参数、功能点等进行“遍历”，使用对应的字典测试对应的漏洞点，所以重点是字典，而是否有漏洞则取决于测试思路，找到一处测试点结合对应的字典才是模糊测试的精髓。",
+      "cover": "",
+      "created": "2025-08-13",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 170
+    },
+    {
+      "title": "CSRF客户端请求伪造测试指南",
+      "path": "article/0x2漏洞利用指南/CSRF客户端请求伪造测试指南.md",
+      "hash": "361ee9e9e6",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全"
+      ],
+      "excerpt": "利用方式",
+      "cover": "",
+      "created": "2025-08-13",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 14
+    },
+    {
+      "title": "Linux权限维持",
+      "path": "article/0x3内网渗透指南/权限维持/Linux权限维持.md",
+      "hash": "eb4445196b",
+      "category": "0x3内网渗透指南",
+      "tags": [
+        "网络",
+        "Linux",
+        "开发"
+      ],
+      "excerpt": "我们可以直接简单的把权限维持理解为我们在目标上安装了一个后门，权限维持的目的是保证自己的权限不会掉，能够持续控制住目标。 权限维持的一个重要前提是获取到高权限（root），才能进行后续的添加用户、公钥等操作 用户后门 添加普通用户 在/etc/passwd或/etc/shadow中直接添加对应…",
+      "cover": "image_Linux权限维持/1703213859233-beca5673-9f89-46a2-9168-c1ba575ba6b1-632399.png",
+      "created": "2025-08-02",
+      "updated": "2026-12-12T16:43",
+      "minutes": 9,
+      "chars": 3283
+    },
+    {
+      "title": "业务逻辑缺陷测试指南",
+      "path": "article/0x2漏洞利用指南/业务逻辑缺陷测试指南.md",
+      "hash": "78c575132f",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "Android",
+        "系统"
+      ],
+      "excerpt": "并发测试主要测试场景： 签到、每天领积分，点赞，评论点赞处等，测试是否并发发送请求服务器可多次响应 测试建议： 单次复现 ≤ 60s，串行做 5 次足够。竞态并发 50–100，绝不 1000+。短信 / 邮件不限速这种，发到自己手机 5–10 次为止。 并发点赞测试 Bp抓包点赞数据包，发送…",
+      "cover": "0x2%E6%BC%8F%E6%B4%9E%E5%88%A9%E7%94%A8%E6%8C%87%E5%8D%97/image_%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E7%BC%BA%E9%99%B7%E6%B5%8B%E8%AF%95%E6%8C%87%E5%8D%97/bc6604384d4258baf4f2ad909900664f_MD5.jpg",
+      "created": "2025-07-21",
+      "updated": "2026-12-05T23:26",
+      "minutes": 3,
+      "chars": 815
+    },
+    {
+      "title": "WebAPI安全测试",
+      "path": "article/0x2漏洞利用指南/WebAPI安全测试.md",
+      "hash": "3438e111a2",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全"
+      ],
+      "excerpt": "Web API (Web Application Programming Interface) 是一种允许不同的软件应用程序通过互联网进行通信和数据交换的接口",
+      "cover": "",
+      "created": "2025-07-21",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 73
+    },
+    {
+      "title": "微信小程序安全测试",
+      "path": "article/0x2漏洞利用指南/微信小程序安全测试.md",
+      "hash": "a7d874f313",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "开发",
+        "网络"
+      ],
+      "excerpt": "正常情况下，应该是下面这种格式，大概六七成的情况下，都是这种格式。 sessionkey任意登录三要素, 必须具备以下三个值，缺一不可！",
+      "cover": "微信小程序安全测试_image/image-2025012009213721.png",
+      "created": "2025-07-20",
+      "updated": "2026-12-05T23:26",
+      "minutes": 2,
+      "chars": 608
+    },
+    {
+      "title": "OAuth2.0漏洞测试指南",
+      "path": "article/0x2漏洞利用指南/OAuth2.0漏洞测试指南.md",
+      "hash": "067c95af74",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "网络",
+        "系统"
+      ],
+      "excerpt": "OAuth 2.0 最初是作为在应用程序之间共享特定数据访问权限的一种方式而开发的。它的工作原理是定义三个不同方（即客户端应用程序、资源所有者和 OAuth 服务提供商）之间的一系列交互",
+      "cover": "",
+      "created": "2025-07-20",
+      "updated": "2026-12-05T23:26",
+      "minutes": 6,
+      "chars": 2074
     },
     {
       "title": "poc编写指南-yaml",
@@ -686,9 +479,93 @@
       ],
       "excerpt": "YAML（YAML Ain't Markup Language，即YAML不是一种标记语言） YAML与JSON代码比较 冒号后面一定要加空格 大小写敏感 使用缩进表示层级关系，缩进不允许使用tab，只允许空格，缩进的空格数不重要，只要相同层级的元素左对齐即可 \"#\"表示注释",
       "cover": "",
-      "date": "2026-02-27",
+      "created": "2025-07-08",
+      "updated": "2026-12-05T23:26",
       "minutes": 2,
       "chars": 456
+    },
+    {
+      "title": "ClickJacking单点劫持指南",
+      "path": "article/0x2漏洞利用指南/ClickJacking单点劫持指南.md",
+      "hash": "1e89c9ef12",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全"
+      ],
+      "excerpt": "HTML内联框架元素，表示嵌套的browsing context。它能够将另一个HTML页面嵌入到当前页面中。 选择器 常见的选择器类型有三种：element{}（元素/类型选择器，不带任何符号）、.class{}（类选择器，带.符号）、#id{}（ID选择器，带#符号）",
+      "cover": "",
+      "created": "2025-07-05",
+      "updated": "2026-12-05T23:26",
+      "minutes": 3,
+      "chars": 1077
+    },
+    {
+      "title": "JWT安全测试",
+      "path": "article/0x2漏洞利用指南/JWT安全测试.md",
+      "hash": "2b42d45747",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "开发",
+        "网络"
+      ],
+      "excerpt": "JWS：Signed JWT，签名过的JWT JWK：JWT的密钥，也就是我们常说的SECRET JWKS：一个包含一组 JWK 的 JSON 对象 JWE：Encrypted JWT部分payload经过加密的JWT X.509标准：X.509标准是密码学里公钥证书的格式标准，包括TLS/S…",
+      "cover": "image_JWT安全测试/image-20250613231630946.png",
+      "created": "2025-06-13",
+      "updated": "2026-12-12T16:49",
+      "minutes": 7,
+      "chars": 2222
+    },
+    {
+      "title": "IDOR越权漏洞",
+      "path": "article/0x2漏洞利用指南/IDOR越权漏洞.md",
+      "hash": "522af36d20",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "网络",
+        "Linux"
+      ],
+      "excerpt": "越权是指一个用户或者角色在系统中执行超出其权限范围的操作。常见的例子包括未经授权的访问、修改或删除其他用户的数据，或者执行超出其角色权限的操作。",
+      "cover": "",
+      "created": "2025-06-13",
+      "updated": "2026-12-05T23:26",
+      "minutes": 3,
+      "chars": 999
+    },
+    {
+      "title": "Docker安全测试",
+      "path": "article/0x2漏洞利用指南/Docker安全测试.md",
+      "hash": "9e3280eee8",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "系统",
+        "Docker",
+        "Linux"
+      ],
+      "excerpt": "Docker是一个客户端服务器(C/S) 架构程序。Docker 客户端只需要向Docker服务器或者守护进程发出请求，服务器或者守护进程将完成所有工作并返回结果。Docker 提供了一个命令行工具以及一整套RESTful API。你可以在同一台宿主机上运行Docker守护进程和客户端，也可以…",
+      "cover": "image_Docker安全测试/1612768197938-514f4732-d2ef-4c3b-92b0-c871d8d86adb.png",
+      "created": "2025-04-07",
+      "updated": "2026-12-12T16:49",
+      "minutes": 8,
+      "chars": 2546
+    },
+    {
+      "title": "Git",
+      "path": "article/0x0计算机科学基础/Git.md",
+      "hash": "09fcdc3501",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "网络",
+        "系统"
+      ],
+      "excerpt": "绑定远程仓库 将生成的公钥上传到github进行绑定即可 开发 普通 Fork 流程 在网页上 Fork 仓库 克隆（Clone）你自己的复制品",
+      "cover": "image_Git/image-20250320090815741.png",
+      "created": "2025-03-20",
+      "updated": "2026-12-12T16:47",
+      "minutes": 1,
+      "chars": 332
     },
     {
       "title": "脚本语言-powershell",
@@ -702,9 +579,61 @@
       ],
       "excerpt": "编程有两种，一种是面向过程，一种是面向对象 面向过程编程以过程为中心，将任务分解为步骤按顺序执行 C语言是一种典型的面向过程的编程语言，它本身不直接支持面向对象编程的概念。在C语言中没有类cIss和对象object的语法结构。不过，可以通过一些编程技巧来模拟面向对象的特性；如，通过结构体str…",
       "cover": "",
-      "date": "2025-12-14",
+      "created": "2024-12-19",
+      "updated": "2026-12-05T23:26",
       "minutes": 3,
       "chars": 1004
+    },
+    {
+      "title": "操作系统基础-Linux",
+      "path": "article/0x0计算机科学基础/操作系统基础-Linux.md",
+      "hash": "4f042d06ee",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Linux",
+        "系统",
+        "网络"
+      ],
+      "excerpt": "真正的 Linux 指的是系统内核，而我们常说的 Linux 指的是\"发行版完整的包含一些基础软件的操作系统\" 其中 Bash 是目前最常用的 Shell 。MacOS 中的默认 Shell 就是 Bash 。 通过执行 echo $SHELL 命令可以查看到当前正在使用的 Shell 。还可…",
+      "cover": "",
+      "created": "2024-11-30",
+      "updated": "2026-12-05T23:26",
+      "minutes": 11,
+      "chars": 3715
+    },
+    {
+      "title": "shodan",
+      "path": "article/0x1信息收集指南/shodan.md",
+      "hash": "e27849bdb1",
+      "category": "0x1信息收集指南",
+      "tags": [
+        "网络",
+        "Linux",
+        "安全"
+      ],
+      "excerpt": "国家代码(ISO 3166-1)，用来标志国家的一组缩写或符号 查找特定国家的10个IP地址服务 筛选只查看IP字段 筛选查看IP和端口",
+      "cover": "image_shodan/image-20241124160103371.png",
+      "created": "2024-11-22",
+      "updated": "2026-12-12T16:49",
+      "minutes": 2,
+      "chars": 392
+    },
+    {
+      "title": "信息收集指南",
+      "path": "article/0x1信息收集指南/信息收集指南.md",
+      "hash": "4858e394b8",
+      "category": "0x1信息收集指南",
+      "tags": [
+        "网络",
+        "安全",
+        "开发"
+      ],
+      "excerpt": "IP、端口、域名、子域名、基本目录、敏感目录文件、网站功能点、相关邮箱、电话、人物信息(法人、联系人等)、泄露的网站源码、应用或站点的默认账户密码和万能密码、网站的指纹信息(操作系统、数据库类型、WEB容器/中间件、WEB服务端语言、开发框架、WEB应用、前端框架、插件等第三方内容等)、边缘业…",
+      "cover": "",
+      "created": "2024-11-21",
+      "updated": "2026-12-05T23:26",
+      "minutes": 15,
+      "chars": 5345
     },
     {
       "title": "操作系统基础-Windows",
@@ -718,9 +647,126 @@
       ],
       "excerpt": "如果远程登录3389桌面的话，可以用这个命令把对方的远程登陆注销掉 显示文本文件的内容 类似于Linux中的grep命令 控制面板-程序-打开或关闭Windows功能-telnet客户端",
       "cover": "",
-      "date": "2025-10-05",
+      "created": "2024-11-19",
+      "updated": "2026-12-12T11:39",
       "minutes": 2,
       "chars": 419
+    },
+    {
+      "title": "脚本语言-bash",
+      "path": "article/0x0计算机科学基础/脚本语言-bash.md",
+      "hash": "11e5a78ab5",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "脚本",
+        "Linux",
+        "系统"
+      ],
+      "excerpt": "脚本解释器，不管选择哪种最后调用的还是/bin/dash ! /bin/bash ! /bin/dash ! /bin/sh",
+      "cover": "",
+      "created": "2024-11-15",
+      "updated": "2026-12-05T23:26",
+      "minutes": 2,
+      "chars": 577
+    },
+    {
+      "title": "操作系统-编程与环境变量",
+      "path": "article/0x0计算机科学基础/操作系统-编程与环境变量.md",
+      "hash": "12b5e6c830",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "开发",
+        "系统",
+        "脚本"
+      ],
+      "excerpt": "安同时安装多个版本的python，将python.exe修改为对应版本的pythonxx.exe，pip3.exe修改为pip3x.exe",
+      "cover": "",
+      "created": "2024-11-10",
+      "updated": "2026-12-05T23:26",
+      "minutes": 2,
+      "chars": 557
+    },
+    {
+      "title": "常用端口安全测试",
+      "path": "article/0x2漏洞利用指南/常用端口安全测试.md",
+      "hash": "3672c24254",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "网络",
+        "安全",
+        "系统"
+      ],
+      "excerpt": "FTP通常用作对远程服务器进行管理，典型应用就是对web系统进行管理。一旦FTP密码泄露就直接威胁web系统安全，甚至黑客通过提权可以直接控制服务器。这里剖析渗透FTP服务器的几种方法。",
+      "cover": "",
+      "created": "2024-11-07",
+      "updated": "2026-12-05T23:26",
+      "minutes": 15,
+      "chars": 5225
+    },
+    {
+      "title": "SQL注入测试指南",
+      "path": "article/0x2漏洞利用指南/SQL注入测试指南.md",
+      "hash": "7cf9b52e29",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全",
+        "网络",
+        "Linux"
+      ],
+      "excerpt": "mysql、mssql、mariadb、oracle、postgresql 1.单行注释符\"#\" 2.单行注释符\"--\" 在url编码中表现为\"--+\"，浏览器中空格符号会被处理掉，用+替代",
+      "cover": "",
+      "created": "2024-10-28",
+      "updated": "2026-12-05T23:26",
+      "minutes": 10,
+      "chars": 2963
+    },
+    {
+      "title": "社工思路",
+      "path": "article/0x1信息收集指南/社工思路.md",
+      "hash": "752ca0d2db",
+      "category": "0x1信息收集指南",
+      "tags": [
+        "网络",
+        "开发"
+      ],
+      "excerpt": "上一页网站架构和指纹识别下一页其他信息 最后更新于2年前",
+      "cover": "",
+      "created": "2024-10-07",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 105
+    },
+    {
+      "title": "网页常规安全测试",
+      "path": "article/0x2漏洞利用指南/网页常规安全测试.md",
+      "hash": "ce9b9d6005",
+      "category": "0x2漏洞利用指南",
+      "tags": [
+        "安全"
+      ],
+      "excerpt": "tomcat、IIS、Nginx、Apache、weblogicd等 mysql、sqlsever、mangodb、postgresql、oracle等",
+      "cover": "",
+      "created": "2024-09-12",
+      "updated": "2026-12-05T23:26",
+      "minutes": 2,
+      "chars": 482
+    },
+    {
+      "title": "Docker",
+      "path": "article/0x0计算机科学基础/Docker.md",
+      "hash": "b50dd09fa2",
+      "category": "0x0计算机科学基础",
+      "tags": [
+        "Docker",
+        "系统",
+        "网络"
+      ],
+      "excerpt": "Docker的常见用法及项目的安装备忘录 docker-compose（带横杠）：这是 Compose V1 的原始命令。它最初用 Python 编写，是一个独立的工具。 docker compose（带空格）：这是 Compose V2 及后续版本的标准命令。从 V2 开始，它被集成到了 D…",
+      "cover": "",
+      "created": "2024-04-04",
+      "updated": "2026-12-05T23:26",
+      "minutes": 1,
+      "chars": 292
     }
   ]
 }

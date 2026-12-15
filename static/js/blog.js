@@ -80,6 +80,10 @@
   const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
   const postHash = (path) => '#/p/' + path.split('/').map(encodeURIComponent).join('/');
   const fmtDate = (iso) => (iso || '').replace(/-/g, '.');
+  const byCreated = (a, b) => (b.created || '').localeCompare(a.created || '')
+    || (a.title || '').localeCompare(b.title || '', 'zh');
+  const byUpdated = (a, b) => (b.updated || b.created || '').localeCompare(a.updated || a.created || '')
+    || byCreated(a, b);
   const fmtNum = (n) => new Intl.NumberFormat('zh-CN').format(n);
   const catLabel = (cat) => (cat || '笔记').replace(/^0x[0-9a-f]+\s*/i, '') || '笔记';
 
@@ -145,10 +149,10 @@
 
   /* ---------------- home archive ---------------- */
   function archiveGroups() {
-    const sorted = [...state.articles].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const sorted = [...state.articles].sort(byUpdated);
     const years = new Map();
     sorted.forEach((article) => {
-      const date = article.date || '';
+      const date = article.updated || article.created || '';
       const year = date.slice(0, 4) || '未知';
       const month = date.slice(5, 7) || '--';
       if (!years.has(year)) years.set(year, new Map());
@@ -171,7 +175,7 @@
   }
 
   function articleRow(article) {
-    const date = article.date || '';
+    const date = article.created || '';
     return `<a class="archive-link" href="${postHash(article.path)}">
       <span class="archive-link-main"><strong>${esc(article.title)}</strong></span>
       <time class="archive-date" datetime="${esc(date)}">${esc(date ? fmtDate(date) : '—')}</time>
@@ -279,7 +283,7 @@
           key,
           code: match ? match[1] : 'DIR',
           name: match ? (match[2] || key) : key,
-          items,
+          items: items.slice().sort(byCreated),
         };
       });
   }
@@ -290,7 +294,7 @@
       const links = category.items.map((article, itemIndex) => `
         <a class="dir-link" href="${postHash(article.path)}" style="--i:${Math.min(itemIndex, 10)}">
           <span class="dir-link-main"><strong>${esc(article.title)}</strong></span>
-          <span class="dir-link-date">${fmtDate(article.date)}</span>
+          <span class="dir-link-date">${fmtDate(article.created)}</span>
         </a>`).join('');
       return `<section class="dir-section">
         <h2 class="dir-heading">
@@ -367,9 +371,9 @@
   function selectCategoryTag(tag) {
     if (!dom.categoryGrid) return;
     state.categoryTag = tag;
-    const list = tag === '全部'
+    const list = (tag === '全部'
       ? state.articles
-      : state.articles.filter((article) => (article.tags || []).includes(tag));
+      : state.articles.filter((article) => (article.tags || []).includes(tag))).slice().sort(byCreated);
     $$('.chip-btn', dom.categoryTags).forEach((btn) => {
       const active = btn.dataset.tag === tag;
       btn.classList.toggle('active', active);
@@ -471,7 +475,7 @@
 
     dom.postTitle.textContent = article.title;
     dom.postCat.textContent = catLabel(article.category);
-    dom.postDate.textContent = fmtDate(article.date);
+    dom.postDate.textContent = fmtDate(article.created);
     dom.postTime.textContent = `约 ${article.minutes} 分钟`;
     dom.postTags.innerHTML = (article.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
     dom.postContent.innerHTML = '';
