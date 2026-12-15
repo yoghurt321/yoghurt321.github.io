@@ -149,10 +149,10 @@
 
   /* ---------------- home archive ---------------- */
   function archiveGroups() {
-    const sorted = [...state.articles].sort(byUpdated);
+    const sorted = [...state.articles].sort(byCreated);
     const years = new Map();
     sorted.forEach((article) => {
-      const date = article.updated || article.created || '';
+      const date = article.created || '';
       const year = date.slice(0, 4) || '未知';
       const month = date.slice(5, 7) || '--';
       if (!years.has(year)) years.set(year, new Map());
@@ -168,7 +168,7 @@
           .map(([month, items]) => ({
             month,
             label: month === '--' ? '日期未知' : `${Number(month)} 月`,
-            items,
+            items: items.slice().sort(byUpdated),
           }));
         return { year, count: groups.reduce((sum, group) => sum + group.items.length, 0), months: groups };
       });
