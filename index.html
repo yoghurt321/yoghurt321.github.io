@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yoghurt321 · 折腾笔记</title>
-  <meta name="description" content="Yoghurt321 的计算机科学笔记：Linux、网络、安全、脚本、Docker 与开发工具。">
+  <meta name="description" content="Yoghurt321 的计算机科学笔记。">
   <meta name="author" content="Yoghurt321">
   <meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-18">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261205-19">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-18"></script>
+  <script defer src="static/js/blog.js?v=20261205-19"></script>
 </head>
 
 <body>
@@ -68,7 +68,7 @@
         <button class="icon-btn search-trigger" id="searchBtn" type="button" aria-label="搜索笔记">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <span class="search-label">搜索</span>
-          <kbd class="search-kbd">⌘K</kbd>
+          <kbd class="search-kbd" id="searchKbd">Ctrl K</kbd>
         </button>
         <button class="icon-btn theme-toggle" id="themeBtn" type="button" aria-label="切换明暗主题">
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"></path></svg>
@@ -89,7 +89,6 @@
               <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
               <div class="intro-id">
                 <h1>Yoghurt321</h1>
-                <span class="intro-handle">CS learner · tinkerer</span>
               </div>
             </div>
             <dl class="stats">
@@ -110,15 +109,6 @@
             </div>
           </div>
 
-          <div class="intro-side">
-            <div class="terminal" aria-hidden="true">
-              <div class="term-bar"><i></i><i></i><i></i><span>~/notes</span></div>
-              <pre><span class="c-p">$</span> whoami
-Yoghurt321
-<span class="c-p">$</span> tail -f life.log
-<span class="c-g">●</span> still learning, still building_</pre>
-            </div>
-          </div>
         </div>
       </section>
 

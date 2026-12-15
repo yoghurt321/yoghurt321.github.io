@@ -1203,6 +1203,11 @@
   });
 
   /* ---------------- misc ---------------- */
+  const searchKbd = $('#searchKbd');
+  if (searchKbd) {
+    const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+    searchKbd.textContent = /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl K';
+  }
   $('#year') && ($('#year').textContent = new Date().getFullYear());
   window.addEventListener('hashchange', route);
   onScroll();
