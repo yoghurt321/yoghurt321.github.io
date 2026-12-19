@@ -64,6 +64,7 @@
     ix: -1,
     iy: -1,
     inside: false,
+    overUi: false,
     target: 0,
     strength: 0,
     seed: 1,
@@ -497,7 +498,7 @@
       const [ix, iy] = toScenePoint(r, pointer.cx, pointer.cy);
       pointer.ix = ix;
       pointer.iy = iy;
-      pointer.inside = ix >= 0 && ix < W && iy >= 0 && iy < H;
+      pointer.inside = !pointer.overUi && ix >= 0 && ix < W && iy >= 0 && iy < H;
     } else {
       pointer.inside = false;
     }
@@ -597,6 +598,7 @@
 
   function releasePointer() {
     pointer.has = false;
+    pointer.overUi = false;
     pointer.lastIx = NaN;
     pointer.lastIy = NaN;
     pointer.travel = 0;
@@ -614,11 +616,13 @@
     pointer.has = true;
     pointer.cx = e.clientX;
     pointer.cy = e.clientY;
+    pointer.overUi = !!(e.target && e.target.closest && e.target.closest('.home-columns, .nav'));
     pointer.seed = (pointer.seed + 1) % 100000;
     if (raf || wave || butterflies.length || pointer.strength > 0.002) {
       wake();
       return;
     }
+    if (pointer.overUi) return;
     const r = getSceneRect();
     if (!r.width || !r.height) return;
     const [ix, iy] = toScenePoint(r, e.clientX, e.clientY);

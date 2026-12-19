@@ -436,6 +436,7 @@
   }
 
   function activateView(view) {
+    document.documentElement.dataset.view = view;
     dom.home.hidden = view !== 'home';
     dom.post.hidden = view !== 'post';
     dom.directory.hidden = view !== 'directory';
@@ -584,7 +585,9 @@
     state.pendingScroll = null;
     const updated = swapView(() => activateView('home'));
     const restore = () => {
-      if (target) {
+      if (target === 'top' || target === 'about') {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      } else if (target) {
         const el = document.getElementById(target);
         if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       } else {
@@ -1115,7 +1118,7 @@
 
   /* ---------------- navigation ---------------- */
   function scrollToId(id) {
-    if (id === 'top') {
+    if (id === 'top' || id === 'about') {
       window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
       return;
     }

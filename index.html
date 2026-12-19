@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-view="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261219-6">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261220-1">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,8 +21,8 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261219-6"></script>
-  <script defer src="static/js/scene.js?v=20261219-6"></script>
+  <script defer src="static/js/blog.js?v=20261220-1"></script>
+  <script defer src="static/js/scene.js?v=20261220-1"></script>
 </head>
 
 <body>
@@ -33,10 +33,28 @@
 
   <header class="nav" id="nav">
     <div class="nav-inner">
-      <a class="brand" href="#/" data-home aria-label="返回首页">
-        <span class="brand-mark">Y</span>
-        <span class="brand-text">Yoghurt321<em>/.notes</em></span>
-      </a>
+      <div class="brand" id="about">
+        <a class="brand-profile" href="#/" data-home aria-label="返回首页">
+          <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="" width="56" height="56"></span>
+          <span class="brand-name">Yoghurt321</span>
+        </a>
+        <dl class="brand-stats">
+          <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
+          <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
+          <div><dt>分类</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
+        </dl>
+        <div class="brand-actions">
+          <button class="btn btn-primary" type="button" data-goto="notes">
+            浏览笔记
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
+          <a class="btn btn-ghost" href="https://github.com/yoghurt321" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.84.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
+            GitHub
+          </a>
+          <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">索引</a>
+        </div>
+      </div>
 
       <nav class="nav-links" aria-label="主导航">
         <a href="#/" data-goto="top">
@@ -94,35 +112,6 @@
             </span>
           </div>
           <div class="scene-fade" aria-hidden="true"></div>
-        </div>
-      </section>
-
-      <section class="intro" id="about" aria-label="关于 Yoghurt321">
-        <div class="intro-inner">
-          <div class="intro-main">
-            <div class="intro-head">
-              <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
-              <div class="intro-id">
-                <h1>Yoghurt321</h1>
-              </div>
-            </div>
-            <dl class="stats">
-              <div><dt>笔记</dt><dd><span data-count="articles">—</span><small>篇</small></dd></div>
-              <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
-              <div><dt>分类</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
-            </dl>
-            <div class="intro-actions">
-              <button class="btn btn-primary" type="button" data-goto="notes">
-                浏览笔记
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-              </button>
-              <a class="btn btn-ghost" href="https://github.com/yoghurt321" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.84.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>
-                GitHub
-              </a>
-              <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">索引</a>
-            </div>
-          </div>
         </div>
       </section>
 
