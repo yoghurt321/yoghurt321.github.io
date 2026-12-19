@@ -11,8 +11,8 @@
   const W = canvas.width;
   const H = canvas.height;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const WAVE_MS = 900;
-  const MAX_BUTTERFLIES = 6;
+  const WAVE_MS = 1400;
+  const FLOCK_SIZE = 6;
   const HIGHLIGHT = {
     day: { soft: 'rgba(255, 241, 196, 0.17)', bright: 'rgba(255, 250, 230, 0.44)' },
     night: { soft: 'rgba(154, 227, 255, 0.15)', bright: 'rgba(210, 246, 255, 0.42)' },
@@ -53,6 +53,7 @@
   let scratchCtx = null;
   let raf = 0;
   let lastTime = 0;
+  let lastEffect = false;
   let rectCache = null;
   let rectDirty = true;
   let visible = true;
@@ -68,9 +69,6 @@
     target: 0,
     strength: 0,
     seed: 1,
-    lastIx: NaN,
-    lastIy: NaN,
-    travel: 0,
   };
   const butterflies = [];
 
@@ -79,6 +77,10 @@
   const wordCtx = wordCanvas ? wordCanvas.getContext('2d') : null;
   let wordWidth = 0;
   let wordRaf = 0;
+
+  function clamp(value, min, max) {
+    return value < min ? min : (value > max ? max : value);
+  }
 
   function applyModeUI(next) {
     card.dataset.mode = next;
@@ -196,7 +198,7 @@
     wordCtx.putImageData(out, 0, 0);
   }
 
-  /* ---------------- 场景底图与波前过渡 ---------------- */
+  /* ---------------- 场景底图与径向水波过渡 ---------------- */
   function loadImage(src) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -232,66 +234,79 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(mode === 'day' ? dayBase : nightBase, 0, 0);
+    for (let i = 0; i < butterflies.length; i += 1) butterflies[i].prev = null;
   }
 
   function renderWave(w, now) {
     const raw = Math.min(1, Math.max(0, (now - w.start) / w.duration));
-    const p = raw * raw * (3 - 2 * raw);
-    const margin = 56;
-    const baseX = -margin + p * (W + margin * 2);
-    const phase = Math.floor(p * 22);
-    const rowH = 4;
-    const rows = Math.floor(H / rowH) + 1;
-    const edges = new Float32Array(rows);
+    const p = 0.3 * raw + 0.7 * (1 - Math.pow(1 - raw, 1.7));
+    const radius = p * w.maxR;
+    const settle = Math.min(1, raw * 5);
+    const phase = Math.floor(p * 20);
+    const ox = w.ox;
+    const oy = w.oy;
+    const steps = 160;
+    const pts = new Float32Array(steps * 2);
 
-    for (let i = 0; i < rows; i += 1) {
-      const waveNoise = (hash01(i + 1, phase, 17) - 0.5) * 24;
-      const ripple = Math.sin(i * 0.52 + phase * 1.5) * 3.5;
-      edges[i] = Math.round((baseX + waveNoise + ripple) / 2) * 2;
+    for (let i = 0; i < steps; i += 1) {
+      const ang = (i / steps) * Math.PI * 2;
+      const noise = (hash01(i + 11, phase, 29) - 0.5) * 26;
+      const ripple = Math.sin(ang * 5 + phase * 1.4) * 5;
+      const rad = Math.max(0, radius + (noise + ripple) * settle);
+      pts[i * 2] = Math.round((ox + Math.cos(ang) * rad) / 4) * 4;
+      pts[i * 2 + 1] = Math.round((oy + Math.sin(ang) * rad) / 4) * 4;
     }
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(w.from, 0, 0);
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let i = 0; i < rows; i += 1) ctx.lineTo(edges[i], i * rowH);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.clip();
-    ctx.drawImage(w.to, 0, 0);
-    ctx.restore();
+    if (radius > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0], pts[1]);
+      for (let i = 1; i < steps; i += 1) ctx.lineTo(pts[i * 2], pts[i * 2 + 1]);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(w.to, 0, 0);
+      ctx.restore();
 
-    // 波前两侧的 Bayer 抖动像素带
-    for (let i = 0; i < rows; i += 1) {
-      const y = i * rowH;
-      if (y + 4 > H) continue;
-      const edge = edges[i];
-      const rowB = i & 3;
-
-      for (let k = 0; k < 6; k += 1) {
-        const bx = Math.round((edge + 4 + k * 4) / 4) * 4;
-        if (bx < 0 || bx > W - 4) continue;
-        const density = ((6 - k) / 7) * 0.62;
-        const bay = (BAYER4[(rowB + ((bx >> 2) & 3)) & 3][((bx >> 2) + i) & 3] + 0.5) / 16;
-        if (bay < density) ctx.drawImage(w.to, bx, y, 4, 4, bx, y, 4, 4);
-      }
-
-      for (let k = 0; k < 5; k += 1) {
-        const bx = Math.round((edge - 4 - k * 4) / 4) * 4;
-        if (bx < 0 || bx > W - 4) continue;
-        const density = ((5 - k) / 6) * 0.42;
-        const bay = (BAYER4[(rowB + ((bx >> 2) & 3) + 2) & 3][((bx >> 2) + 1) & 3] + 0.5) / 16;
-        if (bay > 1 - density) ctx.drawImage(w.from, bx, y, 4, 4, bx, y, 4, 4);
+      // 沿水波前缘铺设 Bayer 抖动像素带
+      const angles = 180;
+      const ahead = [4, 8, 12, 16, 20, 24, 28, 32];
+      const behind = [4, 8, 12, 16];
+      for (let ai = 0; ai < angles; ai += 1) {
+        const ang = (ai / angles) * Math.PI * 2;
+        const waveR = Math.max(0, radius + Math.sin(ang * 5 + phase * 1.4) * 5 * settle);
+        if (waveR <= 0) continue;
+        const cos = Math.cos(ang);
+        const sin = Math.sin(ang);
+        for (let k = 0; k < ahead.length; k += 1) {
+          const rr = waveR + ahead[k];
+          const bx = Math.round((ox + cos * rr) / 4) * 4;
+          const by = Math.round((oy + sin * rr) / 4) * 4;
+          if (bx < 0 || bx > W - 4 || by < 0 || by > H - 4) continue;
+          const density = (1 - k / (ahead.length + 1)) * 0.7 * settle;
+          const bay = (BAYER4[(by >> 2) & 3][(bx >> 2) & 3] + 0.5) / 16;
+          if (bay < density) ctx.drawImage(w.to, bx, by, 4, 4, bx, by, 4, 4);
+        }
+        for (let k = 0; k < behind.length; k += 1) {
+          const rr = waveR - behind[k];
+          if (rr <= 0) continue;
+          const bx = Math.round((ox + cos * rr) / 4) * 4;
+          const by = Math.round((oy + sin * rr) / 4) * 4;
+          if (bx < 0 || bx > W - 4 || by < 0 || by > H - 4) continue;
+          const density = (1 - k / (behind.length + 1)) * 0.45 * settle;
+          const bay = (BAYER4[(by >> 2) & 3][(bx >> 2) & 3] + 0.5) / 16;
+          if (bay > 1 - density) ctx.drawImage(w.from, bx, by, 4, 4, bx, by, 4, 4);
+        }
       }
     }
 
     return raw;
   }
 
-  /* ---------------- 鼠标交互 ---------------- */
+  /* ---------------- 鼠标与像素蝴蝶 ---------------- */
   function getSceneRect() {
     if (!rectDirty && rectCache) return rectCache;
     const r = canvas.getBoundingClientRect();
@@ -303,7 +318,6 @@
       height: r.height,
       scale,
       offsetX: (r.width - W * scale) * 0.5,
-      // object-position: center top —— 竖向不偏移
       offsetY: 0,
     };
     rectDirty = false;
@@ -317,77 +331,88 @@
     ];
   }
 
-  function wake() {
-    if (!ready || !visible || raf) return;
-    lastTime = 0;
-    raf = requestAnimationFrame(tick);
+  function getToggleOrigin() {
+    const btn = document.getElementById('themeBtn');
+    if (btn) {
+      const br = btn.getBoundingClientRect();
+      const r = getSceneRect();
+      if (br.width > 0 && br.height > 0 && r.width > 0 && r.height > 0) {
+        const [x, y] = toScenePoint(r, br.left + br.width / 2, br.top + br.height / 2);
+        return { x, y };
+      }
+    }
+    return { x: W * 0.9, y: 12 };
   }
 
-  function spawnButterfly(ix, iy, mvx, mvy) {
-    const rand = Math.random;
-    const ang = rand() * Math.PI * 2;
-    const rad = 24 + rand() * 42;
-    const ox = Math.cos(ang) * rad;
-    const oy = Math.sin(ang) * rad * 0.72 - 8;
-    const moveAng = Math.atan2(mvy, mvx);
-    butterflies.push({
-      x: ix + ox * 0.7,
-      y: iy + oy * 0.7,
-      ox,
-      oy,
-      phase: rand() * Math.PI * 2,
-      flutter: 0.006 + rand() * 0.006,
-      amp: 5 + rand() * 7,
-      vx: Math.cos(moveAng) * 0.024 + (rand() - 0.5) * 0.032,
-      vy: -0.008 - rand() * 0.024,
-      age: 0,
-      life: 2600 + rand() * 1400,
-      hue: rand() < 0.22 ? 1 : 0,
-    });
+  function ambientPosition(b, now) {
+    const t = now * b.speed + b.phase;
+    const x = b.homeX + Math.cos(t) * b.radX + Math.sin(t * 1.7 + b.phase) * b.radX * 0.32;
+    const y = b.homeY + Math.sin(t * 1.31 + b.phase) * b.radY + Math.cos(t * 2.1 + b.phase) * b.radY * 0.35;
+    return [clamp(x, 16, W - 16), clamp(y, 16, H - 16)];
+  }
+
+  function initButterflies() {
+    const now = performance.now();
+    for (let i = 0; i < FLOCK_SIZE; i += 1) {
+      const rand = Math.random;
+      const ang = rand() * Math.PI * 2;
+      const rad = 26 + rand() * 48;
+      const b = {
+        homeX: W * (0.28 + rand() * 0.44),
+        homeY: H * (0.20 + rand() * 0.28),
+        radX: 26 + rand() * 58,
+        radY: 8 + rand() * 22,
+        speed: 0.00018 + rand() * 0.00032,
+        phase: rand() * Math.PI * 2,
+        ox: Math.cos(ang) * rad,
+        oy: Math.sin(ang) * rad * 0.72 - 6,
+        followPhase: rand() * Math.PI * 2,
+        followRate: 0.0032 + rand() * 0.0028,
+        amp: 5 + rand() * 6,
+        hue: rand() < 0.22 ? 1 : 0,
+        prev: null,
+        x: 0,
+        y: 0,
+      };
+      const start = ambientPosition(b, now);
+      b.x = start[0];
+      b.y = start[1];
+      butterflies.push(b);
+    }
   }
 
   function updateButterflies(dt, now) {
-    const follow = pointer.inside && pointer.strength > 0.12;
-    for (let i = butterflies.length - 1; i >= 0; i -= 1) {
+    const follow = pointer.strength * pointer.strength * (3 - 2 * pointer.strength);
+    const k = 1 - Math.exp(-dt / 290);
+    for (let i = 0; i < butterflies.length; i += 1) {
       const b = butterflies[i];
-      b.age += dt * (follow ? 1 : 2.2);
-      if (follow) {
-        const t = now * b.flutter + b.phase;
-        const tx = pointer.ix + b.ox + Math.cos(t * 1.3) * b.amp + Math.sin(t * 2.7) * b.amp * 0.35;
-        const ty = pointer.iy + b.oy + Math.sin(t * 1.7) * b.amp + Math.cos(t * 2.3) * b.amp * 0.35;
-        const k = 1 - Math.exp(-dt / 240);
-        const px = b.x;
-        const py = b.y;
-        b.x += (tx - b.x) * k;
-        b.y += (ty - b.y) * k;
-        b.vx = ((b.x - px) / Math.max(dt, 1)) * 0.7 + b.vx * 0.3;
-        b.vy = ((b.y - py) / Math.max(dt, 1)) * 0.7 + b.vy * 0.3;
-      } else {
-        b.x += b.vx * dt;
-        b.y += b.vy * dt - dt * 0.004;
-        b.vx *= Math.exp(-dt / 1400);
+      const amb = ambientPosition(b, now);
+      let tx = amb[0];
+      let ty = amb[1];
+      if (follow > 0.001) {
+        const t = now * b.followRate + b.followPhase;
+        const fx = clamp(pointer.ix + b.ox + Math.cos(t * 1.4) * b.amp + Math.sin(t * 2.9) * b.amp * 0.45, 14, W - 14);
+        const fy = clamp(pointer.iy + b.oy + Math.sin(t * 1.8) * b.amp + Math.cos(t * 2.5) * b.amp * 0.45, 14, H - 14);
+        tx = amb[0] + (fx - amb[0]) * follow;
+        ty = amb[1] + (fy - amb[1]) * follow;
       }
-      if (b.age >= b.life || b.x < -30 || b.x > W + 30 || b.y < -30 || b.y > H + 30) {
-        butterflies.splice(i, 1);
-      }
+      b.x += (tx - b.x) * k;
+      b.y += (ty - b.y) * k;
     }
   }
 
   function drawButterflies(now) {
-    if (!butterflies.length) return;
     const cell = 2;
     ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
     for (let i = 0; i < butterflies.length; i += 1) {
       const b = butterflies[i];
-      const alpha = Math.min(1, b.age / 180) * Math.min(1, Math.max(0, (b.life - b.age) / 420));
-      if (alpha <= 0.01) continue;
       const frame = BUTTERFLY_FRAMES[Math.floor(now * 0.014 + b.phase * 2.1) % 4];
       const pal = BUTTERFLY_PALETTES[mode][b.hue];
       const cols = frame[0].length;
       const rows = frame.length;
       const left = Math.round((b.x - cols * cell / 2) / cell) * cell;
       const top = Math.round((b.y - rows * cell / 2) / cell) * cell;
-      ctx.globalAlpha = alpha;
       for (let r = 0; r < rows; r += 1) {
         const row = frame[r];
         for (let c = 0; c < cols; c += 1) {
@@ -399,8 +424,26 @@
       }
       ctx.fillStyle = pal.B;
       ctx.fillRect(left + 3 * cell, top + cell, cell, rows * cell - 2 * cell);
+      const rx = Math.max(0, left - 4);
+      const ry = Math.max(0, top - 4);
+      b.prev = {
+        x: rx,
+        y: ry,
+        w: Math.min(W - rx, cols * cell + 8),
+        h: Math.min(H - ry, rows * cell + 8),
+      };
     }
-    ctx.globalAlpha = 1;
+  }
+
+  function eraseButterflies() {
+    const base = mode === 'day' ? dayBase : nightBase;
+    if (!base) return;
+    for (let i = 0; i < butterflies.length; i += 1) {
+      const p = butterflies[i].prev;
+      if (!p || p.w <= 0 || p.h <= 0) continue;
+      ctx.drawImage(base, p.x, p.y, p.w, p.h, p.x, p.y, p.w, p.h);
+      butterflies[i].prev = null;
+    }
   }
 
   function drawPointer() {
@@ -419,7 +462,6 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
-    // 轻微像素扰动：从当前底图采样相邻像素错位回填
     if (!wave) {
       const src = mode === 'night' ? nightBase : dayBase;
       if (src) {
@@ -454,7 +496,6 @@
       }
     }
 
-    // 抖动高亮：外圈稀疏，中心更密
     ctx.fillStyle = cfg.soft;
     for (let y = y0; y <= y1; y += 2) {
       for (let x = x0; x <= x1; x += 2) {
@@ -493,44 +534,27 @@
     if (dt > 40) dt = 40;
     if (dt < 0) dt = 0;
 
-    const r = getSceneRect();
-    if (pointer.has && r.width > 0 && r.height > 0) {
-      const [ix, iy] = toScenePoint(r, pointer.cx, pointer.cy);
-      pointer.ix = ix;
-      pointer.iy = iy;
-      pointer.inside = !pointer.overUi && ix >= 0 && ix < W && iy >= 0 && iy < H;
+    if (pointer.has && !pointer.overUi) {
+      const r = getSceneRect();
+      if (r.width > 0 && r.height > 0) {
+        const [ix, iy] = toScenePoint(r, pointer.cx, pointer.cy);
+        pointer.ix = ix;
+        pointer.iy = iy;
+        pointer.inside = ix >= 0 && ix < W && iy >= 0 && iy < H;
+      } else {
+        pointer.inside = false;
+      }
     } else {
       pointer.inside = false;
     }
 
     pointer.target = pointer.inside ? 1 : 0;
-    const tau = pointer.target > pointer.strength ? 90 : 190;
+    const tau = pointer.target > pointer.strength ? 230 : 320;
     pointer.strength += (pointer.target - pointer.strength) * (1 - Math.exp(-dt / tau));
     if (pointer.target === 0 && pointer.strength < 0.004) pointer.strength = 0;
     if (pointer.target === 1 && pointer.strength > 0.998) pointer.strength = 1;
 
-    if (pointer.inside && pointer.strength > 0.08) {
-      if (Number.isFinite(pointer.lastIx)) {
-        const dx = pointer.ix - pointer.lastIx;
-        const dy = pointer.iy - pointer.lastIy;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 160) pointer.travel += dist;
-        let spawned = 0;
-        while (pointer.travel > 52 && spawned < 1 && butterflies.length < MAX_BUTTERFLIES) {
-          pointer.travel -= 52;
-          spawned += 1;
-          if (!reduceMotion) spawnButterfly(pointer.ix, pointer.iy, dx, dy);
-        }
-        if (pointer.travel > 120) pointer.travel = 120;
-      }
-      pointer.lastIx = pointer.ix;
-      pointer.lastIy = pointer.iy;
-    } else {
-      pointer.lastIx = NaN;
-      pointer.lastIy = NaN;
-      pointer.travel = 0;
-    }
-
+    const fullBase = !!wave || pointer.strength > 0.004 || lastEffect;
     if (wave) {
       const raw = (now - wave.start) / wave.duration;
       if (raw >= 1) {
@@ -539,20 +563,24 @@
       } else {
         renderWave(wave, now);
       }
-    } else {
+    } else if (fullBase) {
       drawBase();
-    }
-
-    if (butterflies.length) updateButterflies(dt, now);
-    if (pointer.strength > 0.004) drawPointer();
-    if (butterflies.length) drawButterflies(now);
-
-    const pointerBusy = Math.abs(pointer.target - pointer.strength) > 0.003;
-    if (wave || butterflies.length || pointerBusy) {
-      raf = requestAnimationFrame(tick);
     } else {
-      lastTime = 0;
+      eraseButterflies();
     }
+
+    updateButterflies(dt, now);
+    if (pointer.strength > 0.004) drawPointer();
+    drawButterflies(now);
+    lastEffect = pointer.strength > 0.004;
+
+    raf = requestAnimationFrame(tick);
+  }
+
+  function wake() {
+    if (!ready || !visible || raf) return;
+    lastTime = 0;
+    raf = requestAnimationFrame(tick);
   }
 
   function setMode(next) {
@@ -575,7 +603,6 @@
     if (reduceMotion) {
       wave = null;
       drawBase();
-      if (pointer.strength > 0.004 || butterflies.length) wake();
       return;
     }
 
@@ -592,17 +619,28 @@
     } else {
       fromBase = prev === 'day' ? dayBase : nightBase;
     }
-    wave = { from: fromBase, to: nextBase, toMode: next, start: now, duration: WAVE_MS };
-    wake();
+    const origin = getToggleOrigin();
+    const maxR = Math.max(
+      Math.hypot(origin.x, origin.y),
+      Math.hypot(W - origin.x, origin.y),
+      Math.hypot(origin.x, H - origin.y),
+      Math.hypot(W - origin.x, H - origin.y)
+    ) + 90;
+    wave = {
+      from: fromBase,
+      to: nextBase,
+      toMode: next,
+      start: now,
+      duration: WAVE_MS,
+      ox: origin.x,
+      oy: origin.y,
+      maxR,
+    };
   }
 
   function releasePointer() {
     pointer.has = false;
     pointer.overUi = false;
-    pointer.lastIx = NaN;
-    pointer.lastIy = NaN;
-    pointer.travel = 0;
-    if (raf || wave || butterflies.length || pointer.strength > 0.002) wake();
   }
 
   /* ---------------- 事件 ---------------- */
@@ -618,15 +656,6 @@
     pointer.cy = e.clientY;
     pointer.overUi = !!(e.target && e.target.closest && e.target.closest('.home-columns, .nav'));
     pointer.seed = (pointer.seed + 1) % 100000;
-    if (raf || wave || butterflies.length || pointer.strength > 0.002) {
-      wake();
-      return;
-    }
-    if (pointer.overUi) return;
-    const r = getSceneRect();
-    if (!r.width || !r.height) return;
-    const [ix, iy] = toScenePoint(r, e.clientX, e.clientY);
-    if (ix >= 0 && ix <= W && iy >= 0 && iy <= H) wake();
   }, { passive: true });
 
   document.documentElement.addEventListener('pointerleave', releasePointer, { passive: true });
@@ -637,7 +666,6 @@
   window.addEventListener('resize', () => {
     rectDirty = true;
     scheduleWordmark();
-    if (ready) wake();
   }, { passive: true });
   window.addEventListener('hashchange', () => { rectDirty = true; });
 
@@ -677,6 +705,7 @@
 
   /* ---------------- 启动 ---------------- */
   applyModeUI(mode);
+  initButterflies();
   scheduleWordmark();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => renderWordmark(true));
@@ -692,7 +721,7 @@
     drawBase();
     canvas.classList.add('is-ready');
     rectDirty = true;
-    if (pointer.has || wave || butterflies.length) wake();
+    wake();
   }).catch((err) => {
     console.error('scene load failed', err);
   });
