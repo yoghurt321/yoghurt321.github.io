@@ -100,6 +100,7 @@
   function setTheme(theme, announce = false) {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('theme-m3', theme); } catch (e) { /* ignore */ }
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
     if (announce) toast(theme === 'light' ? '已切换到亮色模式' : '已切换到暗色模式');
   }
 

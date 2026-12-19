@@ -1,7 +1,7 @@
-"""生成首页像素风景背景（白昼 / 暮色）到 static/img/。
+"""生成首页交互式像素风景的两套底图（白天暖色 / 夜晚冷色）。
 
 用法：python tools/make_scene.py
-需要 Pillow 与 numpy；输出文件名固定为 scene-day.png / scene-dusk.png。
+需要 Pillow 与 numpy；输出 static/img/scene-day.png、scene-night.png。
 """
 
 from pathlib import Path
@@ -13,26 +13,30 @@ W, H = 566, 240
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static" / "img"
 
-bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=float) / 16.0
-B1 = np.tile(bayer, (H // 4 + 1, W // 4 + 1))[:H, :W]
-bayer2 = np.repeat(np.repeat(bayer, 2, 0), 2, 1)
-B2 = np.tile(bayer2, (H // 8 + 1, W // 8 + 1))[:H, :W]
+bayer4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=float) / 16.0
+B1 = np.tile(bayer4, (H // 4 + 1, W // 4 + 1))[:H, :W]
+B2 = np.tile(np.repeat(np.repeat(bayer4, 2, 0), 2, 1), (H // 8 + 1, W // 8 + 1))[:H, :W]
 X, Y = np.meshgrid(np.arange(W), np.arange(H))
 
-def rgb(h):
-    h = h.lstrip('#')
-    return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
 
-def pal(hs):
-    return [rgb(h) for h in hs]
+def rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def pal(items):
+    return [rgb(s) for s in items]
+
 
 def polygon_mask(points):
-    im = Image.new('L', (W, H), 0)
+    im = Image.new("L", (W, H), 0)
     ImageDraw.Draw(im).polygon([(int(round(x)), int(round(y))) for x, y in points], fill=255)
     return np.array(im) > 0
 
+
 def ellipse_mask(cx, cy, rx, ry):
-    return ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 <= 1.0
+    return ((X - cx) / max(rx, 0.01)) ** 2 + ((Y - cy) / max(ry, 0.01)) ** 2 <= 1.0
+
 
 def paint(cv, mask, colors, t, dither=None):
     if not np.any(mask):
@@ -50,340 +54,421 @@ def paint(cv, mask, colors, t, dither=None):
     idx = np.where(frac > dither, hi, lo)
     cv[mask] = cols[idx[mask]]
 
-def paint_solid(cv, mask, color):
-    cv[mask] = np.array(color, dtype=np.uint8)
 
-def add_patch_noise(t, mask, amp, seed, freq=1):
-    rng = np.random.default_rng(seed)
-    n = rng.normal(0, amp, (H, W))
-    return t + n * mask
+def hash01(*parts):
+    v = 0
+    for i, p in enumerate(parts):
+        v = (v * 374761393 + int(p) * 668265263 + i * 1442695041) & 0xFFFFFFFF
+    v = (v ^ (v >> 13)) * 1274126177 & 0xFFFFFFFF
+    return ((v ^ (v >> 16)) & 0xFFFF) / 65535.0
 
-def mountain(cv, P, x, base, peak, halfw, colors, dither=None, snow=None, warm=None, seed=1):
-    dither = B1 if dither is None else dither
-    rng = np.random.default_rng(seed)
-    # jagged silhouette: add small irregular vertices along both slopes
-    left_pts = [(x - halfw, base)]
-    right_pts = [(x + halfw, base)]
-    for f in (0.78, 0.55, 0.32, 0.14):
-        yy = peak + (base - peak) * f
-        left_pts.append((x - halfw * f + rng.integers(-3, 4), yy + rng.integers(-2, 3)))
-        right_pts.append((x + halfw * f + rng.integers(-3, 4), yy + rng.integers(-2, 3)))
-    pts = left_pts[::-1] + [(x, peak)] + right_pts[::-1]
-    mask = polygon_mask(pts)
-    hgt = max(1, base - peak)
-    yy = np.clip((Y - peak) / hgt, 0.0, 1.0)
-    wy = np.maximum(0.07, yy)
-    dx = np.clip((X - x) / (halfw * wy), -1.0, 1.0)
-    # light left faces, dark right faces, progressively darker downslope
-    t = 0.5 + 0.47 * dx + 0.13 * yy
-    t += 0.05 * np.sin(X / 13.0 + Y / 21.0)
-    paint(cv, mask, colors, t, dither)
-
-    if warm is not None:
-        # sunlit shoulders on upper-left faces
-        hm = mask & (yy < 0.42) & (dx < 0.15)
-        ht = (yy / 0.42) * 0.9 + 0.25 * np.maximum(dx, -0.4)
-        paint(cv, hm, warm, ht, dither)
-
-    if snow is not None:
-        depth = 0.24 + rng.random() * 0.06
-        edge = np.abs(X - x) / (halfw * np.maximum(0.08, yy)) + 0.4 * yy
-        sm = mask & (yy < depth) & (edge < 0.78)
-        st = 0.15 + (yy / depth) * 0.75 + 0.12 * (0.5 + 0.5 * dx)
-        paint(cv, sm, snow, st, dither)
-    return mask
-
-def cloud_mask(blobs):
-    m = np.zeros((H, W), dtype=bool)
-    for cx, cy, rx, ry in blobs:
-        m |= ellipse_mask(cx, cy, rx, ry)
-    return m
 
 def draw_cloud(cv, blobs, colors, dither, y0, y1, seed=1):
-    m = cloud_mask(blobs)
-    # soften underside with a few cut-off dithered pixels
-    rng = np.random.default_rng(seed)
-    t = 1.18 - 1.0 * np.clip((Y - y0) / (y1 - y0), 0, 1)
-    t += 0.09 * np.sin(X / 17.0 + Y / 9.0)
-    t += rng.normal(0, 0.035, (H, W))
-    paint(cv, m, colors, t, dither)
+    mask = np.zeros((H, W), dtype=bool)
+    for cx, cy, rx, ry in blobs:
+        mask |= ellipse_mask(cx, cy, rx, ry)
+    # 底部收平，像积云
+    mask &= Y < (y1 + 3.0 * np.sin(X / 21.0 + seed))
+    t = 1.16 - 1.0 * np.clip((Y - y0) / (y1 - y0), 0, 1)
+    t += 0.08 * np.sin(X / 19.0 + Y / 11.0 + seed)
+    # 右侧略暗，左下受光
+    t += 0.05 * np.clip((X - (W * 0.25)) / 160.0, -0.5, 0.5)
+    paint(cv, mask, colors, t, dither)
+    # 顶部提亮的小块，形成层叠云冠
+    crown = mask & (Y < y0 + (y1 - y0) * 0.36) & (B1 < 0.72)
+    paint(cv, crown, colors[-2:], 0.2, B1)
 
-def draw_pine(cv, x, base, height, width, colors, dither=None, seed=0):
-    dither = B1 if dither is None else dither
+
+def draw_peak(cv, cx, peak_y, base_y, hw, light_cols, dark_cols, snow_cols, warm_cols, seed,
+              dither=B2, snow=True, ridge_bias=0.0):
     rng = np.random.default_rng(seed)
-    x = int(round(x)); base = int(round(base)); height = int(round(height)); width = max(7, int(round(width)))
-    trunk_h = max(3, int(height * 0.10))
-    # trunk
-    tw = max(1, int(round(width * 0.07)))
-    cv[base - trunk_h:base + 2, x - tw:x + tw + 1] = rgb('#3b3235')
-    # canopy
-    top = base - height
-    canopy_h = height - trunk_h
-    tiers = max(4, int(round(height / 10.5)))
+    h = float(base_y - peak_y)
+    ridge_shift = (ridge_bias + rng.uniform(-0.18, 0.18)) * hw
+
+    def jit(scale=2.5):
+        return float(rng.integers(-int(scale), int(scale) + 1))
+
+    # 从山顶弯向山脚的脊线
+    ridge = [(cx, peak_y)]
+    for f in (0.20, 0.42, 0.64, 0.84, 1.0):
+        ridge.append((
+            cx + ridge_shift * (f ** 0.85) + jit(1.6) * (f > 0.05),
+            peak_y + h * f + (jit(1.2) if f < 1 else 0),
+        ))
+    ridge[-1] = (cx + ridge_shift + jit(2), base_y)
+
+    left_edge = [(cx - hw, base_y)]
+    for f in (0.82, 0.62, 0.42, 0.22, 0.08):
+        left_edge.append((cx - hw * (f ** 1.07) + jit(2.4), peak_y + h * f + jit(1.4)))
+    left_poly = [(cx, peak_y)] + left_edge[::-1] + [ridge[-1]] + ridge[-2::-1]
+    left_mask = polygon_mask(left_poly)
+
+    right_edge = [(cx + hw, base_y)]
+    for f in (0.82, 0.62, 0.42, 0.22, 0.08):
+        right_edge.append((cx + hw * (f ** 1.07) + jit(2.4), peak_y + h * f + jit(1.4)))
+    right_poly = [(cx, peak_y)] + right_edge[::-1] + [ridge[-1]] + ridge[-2::-1]
+    right_mask = polygon_mask(right_poly)
+
+    dy = np.clip((Y - peak_y) / max(h, 1.0), 0, 1)
+    dx = np.clip((X - cx) / max(hw, 1.0), -1, 1)
+    facet = 0.055 * np.sin((X - cx) * 0.07 + (Y - peak_y) * 0.13 + seed)
+
+    t_left = 0.06 + 0.34 * dy + 0.20 * (dx + 1.0) * 0.5 + facet
+    paint(cv, left_mask, light_cols, t_left, dither)
+
+    t_right = 0.14 + 0.48 * (dx + 1.0) * 0.5 + 0.26 * dy - facet
+    paint(cv, right_mask, dark_cols, t_right, dither)
+
+    if warm_cols is not None:
+        rim = left_mask & (dy < 0.46) & (dx < -0.30) & (Y > peak_y + 8)
+        paint(cv, rim, warm_cols, 0.2 + 0.75 * (dy / 0.46), dither)
+
+    if snow and snow_cols is not None:
+        depth = 0.13 + 0.17 * (0.5 + 0.5 * math.sin(seed * 1.7))
+        bound = depth * (1.0 - 0.34 * np.clip(dx, 0, 1))
+        jag = 0.045 * np.sin(X * 0.34 + seed * 2.0) + 0.025 * np.sin(X * 0.91 + seed)
+        snow_mask = (left_mask | right_mask) & (dy < bound + jag)
+        st = 0.12 + (dy / max(depth, 0.01)) * 0.68 + 0.12 * (dx + 1) * 0.5
+        paint(cv, snow_mask, snow_cols, st, B1)
+        # 雪线以下零散雪点
+        speck = (left_mask | right_mask) & (~snow_mask) & (dy < bound + 0.18) & (B1 < 0.17)
+        paint(cv, speck, snow_cols, 0.7, B1)
+    return left_mask | right_mask
+
+
+def draw_pine(cv, x, base, height, width, colors, seed=0, dither=B1, trunk=True):
+    rng = np.random.default_rng(seed)
+    x = min(W - 1, max(0, int(round(x)))); base = int(round(base)); height = int(round(height))
+    width = max(9, int(round(width)))
+    trunk_h = max(4, int(height * 0.10))
+    if trunk:
+        tw = max(1, int(round(width * 0.055)))
+        cv[base - trunk_h:base + 3, x - tw:x + tw + 1] = rgb("#31282d") if seed % 3 else rgb("#3d2f33")
     cols = np.array(colors, dtype=np.uint8)
     n = len(cols)
+    top = base - height
+    canopy_h = height - trunk_h
+    tiers = max(4, int(round(height / 14.5)))
     for k in range(tiers):
         f0 = k / tiers
-        f1 = (k + 1.55) / tiers
+        f1 = min(1.0, (k + 1.72) / tiers)
         y0 = top + canopy_h * f0
-        y1 = top + canopy_h * min(1.0, f1)
+        y1 = top + canopy_h * f1
         halfw = (width * 0.5) * (0.20 + 0.80 * ((k + 1) / tiers))
-        yi0 = int(math.ceil(y0))
-        yi1 = int(math.ceil(y1))
-        for yy in range(yi0, min(H, yi1 + 1)):
-            if yy < 0:
-                continue
+        for yy in range(int(math.ceil(y0)), min(H, int(math.ceil(y1)) + 1)):
             ry = (yy - y0) / max(1.0, y1 - y0)
-            hw = max(1, int(round(halfw * (0.35 + 0.65 * ry))))
-            # notches on alternating rows keep the silhouette jagged
-            if yy % 3 == 1:
+            hw = max(1, int(round(halfw * (0.32 + 0.68 * ry))))
+            # 枝叶边缘的像素锯齿
+            if yy % 4 == 1:
                 hw = max(1, hw - 1)
-            xl = max(0, x - hw); xr = min(W, x + hw + 1)
-            if xl >= xr:
+            elif yy % 6 == 0:
+                hw += 1
+            xl = max(0, x - hw)
+            xr = min(W, x + hw + 1)
+            if xl >= xr or yy < 0:
                 continue
             xs = np.arange(xl, xr)
             dx = (xs - x) / max(1.0, hw)
-            row_t = 0.44 + 0.44 * dx + 0.22 * ry
-            # tips get a touch more light; branch undersides darker
-            row_t += 0.10 * np.cos((xs - x) * 1.2 + seed)
+            # 左侧受光，层叠处略暗
+            row_t = 0.38 + 0.44 * dx + 0.25 * ry
+            row_t += 0.09 * np.cos((xs - x) * 0.9 + seed * 0.7) + rng.normal(0, 0.025, len(xs))
             v = np.clip(row_t, 0, 1) * (n - 1)
             lo = np.floor(v).astype(int)
             hi = np.minimum(lo + 1, n - 1)
             idx = np.where((v - lo) > dither[yy, xl:xr], hi, lo)
             cv[yy, xl:xr] = cols[idx]
-        # light snow/sun tips on the topmost few pixels
         if k == 0:
-            cv[max(0, yi0):max(0, yi0 + 2), x] = cols[0]
+            cv[max(0, int(math.ceil(y0))):max(0, int(math.ceil(y0)) + 2), x] = cols[0]
 
-def draw_flower_cluster(cv, cx, cy, colors, rng, size=1, density=8):
+
+def draw_patch(cv, cx, cy, rx, ry, colors, mask, rng, count, size=1, stems=False):
     cols = [rgb(c) for c in colors]
-    for _ in range(density):
-        dx = int(rng.integers(-size * 2, size * 2 + 1))
-        dy = int(rng.integers(-size, size + 1))
-        xx, yy = cx + dx, cy + dy
-        if 2 <= xx < W - 2 and 1 <= yy < H - 1:
+    for _ in range(count):
+        ang = rng.uniform(0, math.tau)
+        rad = math.sqrt(rng.random())
+        px = int(round(cx + math.cos(ang) * rx * rad))
+        py = int(round(cy + math.sin(ang) * ry * rad))
+        if 2 <= px < W - 2 and 1 <= py < H - 1 and mask[py, px]:
             c = cols[int(rng.integers(0, len(cols)))]
-            cv[yy, xx] = c
-            if rng.random() < 0.45:
-                cv[yy + 1, xx] = cols[int(rng.integers(0, len(cols)))]
+            if stems and py + 2 < H and mask[py + 2, px]:
+                cv[py + 1:py + 3, px] = rgb("#6f8c64") if rng.random() < 0.6 else rgb("#4b6c5b")
+            if size > 1:
+                cv[py, px] = c
+                cv[py, min(W - 1, px + 1)] = c
+                if rng.random() < 0.5:
+                    cv[min(H - 1, py + 1), px] = c
+            else:
+                cv[py, px] = c
+
 
 def build(theme):
-    day = theme == 'day'
-    rng = np.random.default_rng(42 if day else 77)
+    night = theme == "night"
+    rng = np.random.default_rng(7 if not night else 19)
     cv = np.zeros((H, W, 3), dtype=np.uint8)
 
-    # ---------- palettes ----------
-    if day:
-        sky = pal(['#dbe7f0', '#bfd7eb', '#99bcdf', '#7a9fd5', '#5d84c7', '#4a70b5', '#4263a4'])
-        sun_halo = pal(['#efd2c2', '#f6dcc7', '#fbe9cf'])
-        sun_core = pal(['#fff2d1', '#fff8e6'])
-        cloud = pal(['#9fa9cf', '#bfc0da', '#dfd3de', '#f5e8d8', '#fff8e7'])
-        far_m = pal(['#f1dfe8', '#dcc6e1', '#c0afd8', '#a299cf', '#8587c2'])
-        mid_m = pal(['#e6d4e4', '#c4b4dd', '#9b97d3', '#737cc2', '#5262ac', '#3e4d90'])
-        near_m = pal(['#6f73ae', '#505d9b', '#394983', '#2a366e', '#232c5f'])
-        snow = pal(['#fff5e8', '#f1e3e7', '#d8cade'])
-        warm = pal(['#f8d7c5', '#edc0c0', '#dbabbe'])
-        meadow = pal(['#f2e9a7', '#e6dd8b', '#d2d17a', '#b4c772', '#8cab6a', '#668d63'])
-        stream = pal(['#e2eff1', '#b8d6e9', '#8fb4d9', '#6c92c3'])
-        pine_front = pal(['#d7ce78', '#84ad68', '#4d805f', '#2b5f57', '#173f47'])
-        pine_back = pal(['#b8c08a', '#7f9d72', '#4d7763', '#2f5b55', '#1c434b'])
-        fore = pal(['#3a7567', '#255956', '#18464b', '#123943', '#0d2f3b'])
-        pink = ['#f6c3d3', '#eda5c3', '#d991c0', '#b980bd']
-        lilac = ['#cbb7e8', '#aa92d4']
-        white = ['#fff7ea', '#f6e7d7']
-        green_hi = pal(['#d8d886', '#a9c978', '#6f9e69'])
+    if not night:
+        sky = pal(["#f6dfbe", "#edc9b0", "#d9afa9", "#b894b3", "#868ec0", "#5e7bb5", "#4463a4"])
+        sun_halo = pal(["#f2cbae", "#f8dcb8", "#fdebc9"])
+        sun_core = pal(["#fff0c7", "#fff8de"])
+        cloud = pal(["#b9a6bd", "#d4b9bd", "#efd3be", "#ffe8cb", "#fff7e5"])
+        far_l = pal(["#f5d8c7", "#e6c0b8", "#cba4b6", "#a98caf", "#887fa9"])
+        far_d = pal(["#c8a7b9", "#a58cab", "#8377a2", "#666698", "#525886"])
+        mid_l = pal(["#ffd9bd", "#f0b6a7", "#cf95a9", "#aa7fb0", "#816da8", "#5f5f9b"])
+        mid_d = pal(["#ae85b0", "#886da6", "#68609a", "#4c4e85", "#373e6e", "#28315b"])
+        near_l = pal(["#7680b0", "#5a6a9f", "#42538a", "#303e74", "#23305f"])
+        near_d = pal(["#5b6598", "#424f86", "#2f3d70", "#222e5c", "#1a244c"])
+        snow = pal(["#fff5e2", "#fce3d1", "#e7c7ce", "#c7b1cd"])
+        warm = pal(["#ffe6bd", "#f9cdae", "#edaeb0"])
+        meadow = pal(["#f9e9a5", "#f0da8c", "#dfc67f", "#c2b47a", "#9ba374", "#768c6c"])
+        stream = pal(["#f7f8e7", "#cfe8e1", "#9fc8d8", "#78a5c5"])
+        pine_front = pal(["#f2d98e", "#c8b96f", "#8e9867", "#587659", "#325452", "#1d3d43"])
+        pine_back = pal(["#cbbd82", "#989b72", "#687e66", "#446260", "#2a4a4e"])
+        fore = pal(["#467565", "#315a57", "#20454a", "#15343d", "#0d2733"])
+        flowers = [
+            ["#ffe3c8", "#f9bdbb", "#eb99b0", "#d782a4"],
+            ["#ead0e6", "#ceb1dc", "#b18fc9"],
+            ["#fff8ea", "#f8e6ce"],
+            ["#ffeaa4", "#f8cd86"],
+        ]
+        bush_green = pal(["#8fa36e", "#5f7f60", "#3d6258", "#26484b"])
+        rock = pal(["#fcf1de", "#dfcdc5", "#b6a6b7", "#8b86a4"])
+        ridge_hi = pal(["#f2dd9a", "#cfc27d", "#93a071"])
     else:
-        sky = pal(['#f7c3a6', '#eda1a3', '#d886a8', '#b767a7', '#8d4f99', '#633a86', '#3d2c6d'])
-        sun_halo = pal(['#f4b59f', '#f8c3a7', '#fbd3b2'])
-        sun_core = pal(['#ffe4bf', '#fff0d6'])
-        cloud = pal(['#8e5a99', '#ae70a0', '#c98ba8', '#e4a9ad', '#ffd7c1'])
-        far_m = pal(['#f8c7bc', '#e3a8b6', '#c48bb0', '#9c6ca6', '#775596'])
-        mid_m = pal(['#e6a2b4', '#bb7fb2', '#8e5fa6', '#674691', '#4a387c', '#352c65'])
-        near_m = pal(['#6b4d91', '#4e3d7b', '#392e66', '#292458', '#201c4a'])
-        snow = pal(['#ffe9d6', '#f4c9bd', '#d5a6b6'])
-        warm = pal(['#f7b993', '#e59b8e', '#cf8295'])
-        meadow = pal(['#f7d393', '#edc17f', '#dca76d', '#bf8e65', '#9b7660', '#765e59'])
-        stream = pal(['#ffe1d1', '#e6b6c2', '#b78bb7', '#8b69a4'])
-        pine_front = pal(['#f7c788', '#c18d6f', '#735c69', '#3c4260', '#1a2740'])
-        pine_back = pal(['#bf8b7d', '#8d6d78', '#5b4c6d', '#383558', '#20203f'])
-        fore = pal(['#5a437c', '#3e3267', '#2d2558', '#231d4b', '#19163d'])
-        pink = ['#ffc2cf', '#f2a0bd', '#d483b2', '#b16aad']
-        lilac = ['#d8aee8', '#b68cd6']
-        white = ['#fff0e1', '#f2d6c5']
-        green_hi = pal(['#f6cf8b', '#d3aa73', '#a58265'])
+        sky = pal(["#8bc5d0", "#6299b8", "#43769e", "#2e5b88", "#214575", "#16305c", "#0d2045"])
+        sun_halo = pal(["#6e9cb8", "#8ebcd0", "#b6deea"])
+        sun_core = pal(["#dff8ff", "#f4fdff"])
+        cloud = pal(["#31455f", "#415b7a", "#597894", "#7f9eb3", "#b1ccd8"])
+        far_l = pal(["#b6dbe3", "#8ebac9", "#6b99af", "#4e7b96", "#39637f"])
+        far_d = pal(["#628da6", "#4c748f", "#395d79", "#2b4964", "#203852"])
+        mid_l = pal(["#cdeae1", "#99c2cb", "#72a2b7", "#5586a3", "#3e6b8b", "#2f5474"])
+        mid_d = pal(["#507d98", "#3f6787", "#325474", "#274362", "#1e344f", "#162943"])
+        near_l = pal(["#527a96", "#3f6482", "#2e4d6d", "#213a58", "#172c48"])
+        near_d = pal(["#3d5d79", "#2d4b68", "#203a56", "#162c46", "#10213a"])
+        snow = pal(["#f4feff", "#d3eef5", "#a5c9da", "#7ea4be"])
+        warm = pal(["#d9f8ff", "#b1e4f0", "#84c3d7"])
+        meadow = pal(["#b7dfd4", "#95c8c4", "#73abb2", "#568e9e", "#3f7288", "#2f5672"])
+        stream = pal(["#f2feff", "#b6e7f1", "#79bfda", "#4b91b6"])
+        pine_front = pal(["#a9dde3", "#6f9faf", "#49758d", "#2f526e", "#1a3553", "#0f223d"])
+        pine_back = pal(["#739eac", "#527d91", "#3a6079", "#294863", "#1a324b"])
+        fore = pal(["#2f5273", "#244260", "#1a334f", "#112740", "#0b1c32"])
+        flowers = [
+            ["#eaffff", "#bcefff", "#8fd7f5", "#73bce5"],
+            ["#e6e0ff", "#c5b8ff", "#a495e3"],
+            ["#f4ffff", "#d4f2ff"],
+            ["#c9f9f3", "#90ddd7"],
+        ]
+        bush_green = pal(["#4d7987", "#3a6175", "#2b4b65", "#1d3752"])
+        rock = pal(["#e9f8fa", "#b9d5de", "#8aabbc", "#64859b"])
+        ridge_hi = pal(["#a9e2e4", "#7bb8c6", "#4b8098"])
 
-    # ---------- sky ----------
-    tsky = 1.0 - np.clip(Y / 155.0, 0, 1)
-    tsky += 0.045 * np.sin(X / 85.0 + 0.4) + 0.012 * np.sin(X / 17.0)
+    # ---------- 天空 ----------
+    tsky = 1.0 - np.clip(Y / 158.0, 0, 1)
+    tsky += 0.05 * np.sin(X / 88.0 + 0.6) + 0.015 * np.sin(X / 19.0 + Y / 27.0)
     paint(cv, np.ones((H, W), dtype=bool), sky, tsky, B2)
 
-    # ---------- sun & halo ----------
-    sx, sy = 501, 29
+    # ---------- 星星（夜） / 太阳与月亮 ----------
+    sx, sy = 498, 30
     dist = np.sqrt((X - sx) ** 2 + (Y - sy) ** 2)
-    halo_mask = dist < 25
-    halo_fade = np.clip(1.0 - (dist - 10) / 15.0, 0, 1)
-    halo_edge = halo_mask & (halo_fade > B2)
-    ht = 1.0 - np.clip((dist - 10) / 15.0, 0, 1)
-    paint(cv, halo_edge, sun_halo, ht, B2)
-    paint(cv, dist < 10.5, sun_core, 0.25 + 0.4 * (dist / 10.5), B1)
+    if night:
+        for _ in range(90):
+            px = int(rng.integers(3, W - 3))
+            py = int(rng.integers(4, 125))
+            if ellipse_mask(px, py, 150, 70).any() and py > 78:
+                continue
+            c = rgb(["#eaffff", "#c6e8ff", "#fff6dd", "#b4dcff"][int(rng.integers(0, 4))])
+            cv[py, px] = c
+            if rng.random() < 0.18:
+                cv[py, px - 1] = c; cv[py, px + 1] = c
+            if rng.random() < 0.10:
+                cv[py - 1, px] = c; cv[py + 1, px] = c
+        # 月亮
+        halo_mask = dist < 27
+        halo_fade = np.clip(1.0 - (dist - 12) / 15.0, 0, 1)
+        paint(cv, halo_mask & (halo_fade > B2), sun_halo, 1.0 - np.clip((dist - 12) / 15.0, 0, 1), B2)
+        paint(cv, dist < 12.5, sun_core, 0.2 + 0.35 * (dist / 12.5), B1)
+        craters = [(sx - 4, sy - 3, 3.3), (sx + 5, sy + 2, 2.4), (sx - 1, sy + 6, 2.0), (sx + 2, sy - 6, 1.7)]
+        for cxx, cyy, rr in craters:
+            cm = ellipse_mask(cxx, cyy, rr, rr)
+            cm &= (B1 < 0.62)
+            cv[cm] = rgb("#b5dbe9")
+    else:
+        halo_mask = dist < 28
+        halo_fade = np.clip(1.0 - (dist - 11) / 17.0, 0, 1)
+        paint(cv, halo_mask & (halo_fade > B2), sun_halo, 1.0 - np.clip((dist - 11) / 17.0, 0, 1), B2)
+        paint(cv, dist < 11.5, sun_core, 0.2 + 0.45 * (dist / 11.5), B1)
+        cv[dist < 4.6] = rgb("#fffbe9")
+        # 日光射线（像素块状、稀疏）
+        for k in range(12):
+            ang = k * math.tau / 12 + 0.2
+            for rr in range(18, 28, 4):
+                px = int(round(sx + math.cos(ang) * rr))
+                py = int(round(sy + math.sin(ang) * rr * 0.8))
+                if 0 <= px < W and 0 <= py < H and B1[py, px] < 0.42:
+                    cv[py:py + 2, px:px + 2] = rgb("#fff0c8")
 
-    # ---------- clouds ----------
-    left_blobs = [
-        (30, 52, 46, 17), (64, 42, 34, 18), (100, 48, 34, 16), (18, 63, 36, 13),
-        (131, 36, 24, 11), (44, 33, 24, 12)
-    ]
-    right_blobs = [
-        (446, 67, 34, 12), (482, 61, 23, 13), (516, 70, 32, 12), (552, 64, 24, 10)
-    ]
-    draw_cloud(cv, left_blobs, cloud, B2, 20, 82, 11)
-    draw_cloud(cv, right_blobs, cloud, B2, 38, 78, 12)
+    # ---------- 云层 ----------
+    left_blobs = [(22, 57, 50, 20), (61, 44, 38, 22), (103, 51, 36, 17), (142, 43, 27, 15), (168, 59, 24, 11), (41, 34, 25, 13), (86, 32, 22, 11)]
+    right_blobs = [(451, 70, 31, 12), (484, 61, 25, 15), (518, 70, 30, 12), (549, 63, 22, 12), (427, 76, 19, 8)]
+    draw_cloud(cv, left_blobs, cloud, B2, 18, 80, 11)
+    draw_cloud(cv, right_blobs, cloud, B2, 46, 84, 12)
 
-    # ---------- far mountains ----------
+    # ---------- 远山 ----------
     far_specs = [
-        (68, 150, 74, 72, 21), (165, 150, 86, 68, 22), (255, 150, 78, 62, 23),
-        (372, 150, 74, 70, 24), (478, 150, 83, 74, 25), (552, 150, 78, 46, 26),
+        (42, 157, 91, 58, 0.0, 101), (125, 157, 78, 66, 0.1, 102), (208, 157, 91, 62, -0.1, 103),
+        (292, 157, 82, 70, 0.06, 104), (378, 157, 74, 64, -0.08, 105), (458, 157, 88, 68, 0.12, 106),
+        (540, 157, 91, 54, -0.06, 107),
     ]
-    for xi, base, peak, hw, sd in far_specs:
-        mountain(cv, None, xi, base, peak, hw, far_m, B2, snow=snow, warm=warm, seed=sd)
+    for cx, by, py, hw, bias, sd in far_specs:
+        draw_peak(cv, cx, py, by, hw, far_l, far_d, snow, warm, sd, dither=B2, snow=True, ridge_bias=bias)
 
-    # ---------- main mountain range ----------
-    mountain(cv, None, 105, 164, 95, 82, mid_m, B2, snow=snow, warm=warm, seed=31)
-    mountain(cv, None, 485, 168, 93, 104, mid_m, B2, snow=snow, warm=warm, seed=32)
-    mountain(cv, None, 305, 170, 80, 112, mid_m, B2, snow=snow, warm=warm, seed=33)
-    mountain(cv, None, 385, 170, 99, 78, mid_m, B2, snow=None, warm=warm, seed=34)
-    # near dark ridges, edges framed by trees
-    mountain(cv, None, 498, 180, 108, 112, near_m, B2, snow=None, warm=None, seed=41)
-    mountain(cv, None, 4, 172, 121, 86, near_m, B2, snow=None, warm=None, seed=42)
+    # ---------- 中景主山脉 ----------
+    mid_specs = [
+        (92, 178, 103, 94, -0.10, 201),
+        (505, 179, 94, 106, 0.14, 202),
+        (193, 179, 86, 86, 0.06, 203),
+        (402, 180, 82, 88, -0.12, 204),
+        (294, 181, 72, 112, 0.03, 205),
+    ]
+    for cx, by, py, hw, bias, sd in mid_specs:
+        draw_peak(cv, cx, py, by, hw, mid_l, mid_d, snow, warm, sd, dither=B2, snow=True, ridge_bias=bias)
 
-    # ---------- distant tree line ----------
-    far_trees = [(214, 152, 24, 12), (236, 152, 30, 14), (258, 153, 21, 10), (286, 152, 26, 12),
-                 (322, 152, 18, 9), (352, 153, 24, 11), (388, 152, 17, 9), (432, 153, 21, 10),
-                 (462, 152, 26, 12)]
-    for i, (x, b, h, w) in enumerate(far_trees):
-        draw_pine(cv, x, b, h, w, pine_back, B1, seed=100 + i)
+    # ---------- 近景暗色山脊 ----------
+    draw_peak(cv, 8, 130, 190, 94, near_l, near_d, None, None, 301, dither=B2, snow=False, ridge_bias=0.1)
+    draw_peak(cv, 548, 122, 191, 112, near_l, near_d, None, None, 302, dither=B2, snow=False, ridge_bias=-0.12)
+    draw_peak(cv, 232, 146, 188, 78, near_l, near_d, None, None, 303, dither=B2, snow=False, ridge_bias=0.04)
 
-    # ---------- meadow ----------
-    mtop = 148 + 4.0 * np.sin(X / 61.0) + 2.0 * np.sin(X / 21.0 + 1.2)
+    # ---------- 远处树林线 ----------
+    far_trees = [
+        (214, 164, 26, 13), (238, 164, 33, 15), (262, 165, 22, 11), (288, 164, 28, 13),
+        (321, 164, 19, 10), (348, 165, 25, 12), (379, 164, 18, 9), (410, 164, 24, 11),
+        (438, 165, 20, 10), (464, 164, 27, 13), (484, 164, 22, 11),
+    ]
+    for i, (x, b, hgt, wid) in enumerate(far_trees):
+        draw_pine(cv, x, b, hgt, wid, pine_back, seed=410 + i, dither=B1, trunk=False)
+
+    # ---------- 草地 ----------
+    mtop = 160 + 4.0 * np.sin(X / 67.0 + 0.3) + 2.0 * np.sin(X / 23.0 + 1.0)
     mm = Y >= mtop
-    yfrac = np.clip((Y - mtop) / 92.0, 0, 1)
-    mt = 0.02 + 0.88 * yfrac + 0.10 * np.sin(X / 47.0 + Y / 30.0) + 0.04 * np.sin(X / 13.0)
-    mt += rng.normal(0, 0.022, (H, W))
+    yfrac = np.clip((Y - mtop) / 80.0, 0, 1)
+    mt = 0.02 + 0.84 * yfrac + 0.12 * np.sin(X / 45.0 + Y / 27.0) + 0.04 * np.sin(X / 14.0 + Y / 9.0)
+    mt += rng.normal(0, 0.02, (H, W))
     paint(cv, mm, meadow, mt, B2)
+    # 阳光草甸色带
+    for y0, amp in [(167, 0.28), (177, 0.21), (186, 0.16)]:
+        bm = mm & (Y > y0) & (Y < y0 + 6) & (B1 < 0.62)
+        paint(cv, bm, meadow, np.clip(mt - amp, 0, 1), B1)
+    # 远处草坡横带
+    for x0, y0, rr in [(70, 171, 50), (430, 173, 65), (230, 178, 60)]:
+        hm = mm & ellipse_mask(x0, y0 + 14, rr, 12) & (Y < y0 + 13)
+        paint(cv, hm, meadow, 0.44, B2)
 
-    # brighter sunlit clearing bands
-    for y0, amp in [(157, 0.33), (168, 0.27), (177, 0.22)]:
-        bm = mm & (Y > y0) & (Y < y0 + 5) & (B1 < 0.55)
-        bt = np.clip(mt - amp, 0, 1)
-        paint(cv, bm, meadow, bt, B1)
-
-    # stream
-    stream_pts = [(365, 169), (392, 164), (430, 163), (472, 166), (510, 170), (538, 175),
-                  (512, 178), (470, 177), (430, 176), (398, 174), (374, 173)]
+    # ---------- 溪流 ----------
+    stream_pts = [(352, 178), (386, 172), (430, 172), (474, 175), (514, 180), (552, 187),
+                  (522, 190), (477, 186), (432, 183), (392, 182), (360, 182)]
     sm = polygon_mask(stream_pts) & mm
-    st = 0.15 + 0.55 * np.clip((Y - 163) / 15.0, 0, 1) + 0.06 * np.sin(X / 14.0)
+    st = 0.10 + 0.6 * np.clip((Y - 172) / 16.0, 0, 1) + 0.07 * np.sin(X / 13.0 + Y / 5.0)
     paint(cv, sm, stream, st, B1)
-    # sparkle dashes
-    for xx, yy in [(392, 166), (421, 164), (452, 166), (480, 168), (501, 171), (414, 171), (469, 173)]:
-        if sm[yy, xx]:
-            cv[yy, xx:xx + 3] = rgb('#fff7e6') if day else rgb('#ffe6d0')
+    for xx, yy in [(386, 177), (415, 175), (450, 176), (487, 181), (512, 183), (404, 180), (463, 178), (526, 186)]:
+        if 0 <= yy < H and 0 <= xx < W - 3 and sm[yy, xx]:
+            cv[yy, xx:xx + 3] = rgb("#fffbe9" if not night else "#f2feff")
 
-    # rocks
-    for cx, cy, rx, ry in [(182, 165, 12, 5), (203, 169, 8, 3.5), (332, 155, 9, 4), (256, 160, 6, 2.5)]:
+    # ---------- 岩石 ----------
+    for cx, cy, rx, ry in [(176, 172, 12, 5), (200, 177, 8, 3.5), (320, 166, 8, 3.5), (246, 166, 6, 2.5), (58, 179, 7, 3)]:
         rm = ellipse_mask(cx, cy, rx, ry)
-        rt = 0.1 + 0.7 * np.clip((Y - (cy - ry)) / (2 * ry), 0, 1) + 0.2 * np.clip((X - cx) / rx, -1, 1)
-        paint(cv, rm, pal(['#f7eedb', '#d3c7d8', '#a89fb8', '#7d7e9f']) if day else pal(['#f3cfb2', '#c69aa9', '#98778e', '#6c5b7d']), rt, B1)
+        rt = 0.1 + 0.66 * np.clip((Y - (cy - ry)) / (2 * ry), 0, 1) + 0.2 * np.clip((X - cx) / rx, -1, 1)
+        paint(cv, rm, rock, rt, B1)
 
-    # ---------- foreground pines ----------
+    # ---------- 松林 ----------
     back_trees = [
-        (8, 177, 78, 28), (42, 176, 88, 32), (78, 176, 92, 34), (122, 177, 80, 28),
-        (164, 178, 64, 24), (198, 180, 46, 18),
-        (532, 179, 100, 34), (558, 184, 126, 40), (510, 178, 62, 24), (494, 178, 44, 17),
+        (8, 188, 86, 34), (41, 187, 100, 40), (78, 188, 111, 44), (116, 188, 92, 38),
+        (150, 189, 102, 42), (183, 190, 75, 32), (212, 190, 52, 24),
+        (520, 190, 68, 30), (548, 191, 96, 38), (566, 192, 118, 44), (498, 189, 53, 24),
     ]
-    for i, (x, b, h, w) in enumerate(back_trees):
-        draw_pine(cv, x, b, h, w, pine_front, B1, seed=200 + i)
+    for i, (x, b, hgt, wid) in enumerate(back_trees):
+        draw_pine(cv, x, b, hgt, wid, pine_back, seed=500 + i, dither=B1)
 
     front_trees = [
-        (24, 183, 112, 38), (58, 184, 98, 34), (94, 185, 128, 44),
-        (140, 184, 102, 36), (176, 183, 84, 28), (212, 182, 54, 20),
-        (246, 181, 34, 13), (286, 181, 32, 12), (326, 181, 38, 14),
-        (356, 180, 27, 10), (390, 180, 25, 9), (420, 181, 31, 12),
-        (548, 185, 112, 38),
+        (22, 198, 108, 44), (57, 199, 90, 38), (94, 200, 128, 54), (134, 199, 98, 42),
+        (169, 199, 112, 48), (202, 199, 82, 36), (226, 198, 54, 24),
+        (264, 194, 38, 18), (304, 194, 33, 16), (338, 195, 44, 20), (372, 195, 34, 16),
+        (404, 195, 40, 18), (438, 195, 50, 22),
+        (556, 200, 114, 48), (530, 198, 80, 36),
     ]
-    for i, (x, b, h, w) in enumerate(front_trees):
-        draw_pine(cv, x, b, h, w, pine_front, B1, seed=300 + i)
+    for i, (x, b, hgt, wid) in enumerate(front_trees):
+        draw_pine(cv, x, b, hgt, wid, pine_front, seed=600 + i, dither=B1)
 
-    # ---------- flowering bush on the right ----------
+    # ---------- 右侧花丛 / 灌木 ----------
     bush_mask = np.zeros((H, W), dtype=bool)
-    for cx, cy, rx, ry in [(505, 181, 30, 15), (536, 173, 28, 16), (562, 185, 24, 18), (488, 190, 20, 11)]:
+    for cx, cy, rx, ry in [(506, 184, 36, 18), (541, 176, 34, 20), (568, 187, 26, 20), (484, 193, 22, 12), (556, 197, 32, 14)]:
         bush_mask |= ellipse_mask(cx, cy, rx, ry)
-    bush_green = pal(['#8da577', '#557f67', '#355f5d', '#244850']) if day else pal(['#977274', '#684f69', '#443b5c', '#2a294a'])
-    bt = 0.15 + 0.7 * np.clip((Y - 158) / 38.0, 0, 1) + 0.12 * np.sin(X / 8.0 + Y / 7.0)
+    bt = 0.16 + 0.70 * np.clip((Y - 160) / 42.0, 0, 1) + 0.12 * np.sin(X / 8.0 + Y / 7.0)
     paint(cv, bush_mask, bush_green, bt, B1)
-    for cx, cy, rx, ry, n, cols in [
-        (500, 177, 20, 12, 42, pink), (530, 169, 18, 12, 46, pink),
-        (552, 180, 16, 14, 40, pink), (492, 186, 13, 7, 20, lilac),
-        (520, 182, 18, 8, 18, white), (542, 190, 14, 7, 12, white),
-    ]:
-        mm2 = ellipse_mask(cx, cy, rx, ry) & bush_mask
-        ys, xs = np.where(mm2)
-        picks = rng.choice(len(xs), size=min(n, len(xs)), replace=False)
-        for j in picks:
-            xx, yy = xs[j], ys[j]
-            c = rgb(cols[int(rng.integers(0, len(cols)))])
-            cv[yy, xx] = c
-            if rng.random() < 0.35:
-                cv[min(H - 1, yy + 1), xx] = c
+    flower_sets = flowers
+    draw_patch(cv, 504, 178, 24, 13, flower_sets[0], bush_mask, rng, 95, size=2)
+    draw_patch(cv, 536, 170, 22, 14, flower_sets[0], bush_mask, rng, 110, size=2)
+    draw_patch(cv, 560, 183, 18, 15, flower_sets[0], bush_mask, rng, 85, size=2)
+    draw_patch(cv, 500, 188, 18, 9, flower_sets[1], bush_mask, rng, 50, size=2)
+    draw_patch(cv, 545, 194, 22, 9, flower_sets[2], bush_mask, rng, 34, size=2)
+    draw_patch(cv, 520, 184, 20, 8, flower_sets[3], bush_mask, rng, 28, size=2)
 
-    # ---------- foreground hill ----------
-    ftop = 211 + 5.0 * np.sin(X / 39.0) + 2.5 * np.sin(X / 17.0 + 0.8)
+    # ---------- 最近处的暗色草坡 ----------
+    ftop = 207 + 4.5 * np.sin(X / 37.0) + 2.5 * np.sin(X / 16.0 + 0.8)
     fm = Y >= ftop
-    ft = 0.1 + 0.75 * np.clip((Y - 208) / 34.0, 0, 1) + 0.10 * np.sin(X / 10.0 + Y / 13.0)
+    ft = 0.08 + 0.72 * np.clip((Y - 204) / 36.0, 0, 1) + 0.10 * np.sin(X / 11.0 + Y / 13.0)
     paint(cv, fm, fore, ft, B2)
-    # grass flecks along the ridge
-    ridge = fm & (Y < ftop + 5) & (B1 < 0.4)
-    paint(cv, ridge, green_hi, 0.2, B1)
+    ridge = fm & (Y < ftop + 5) & (B1 < 0.45)
+    paint(cv, ridge, ridge_hi, 0.25, B1)
 
-    # ---------- flowers & grass in the meadow ----------
-    # meadow grass tufts
-    for _ in range(170):
-        cx = int(rng.integers(0, W))
-        cy = int(rng.integers(155, 228))
-        if mm[cy, cx] and not sm[cy, cx]:
-            col = rgb(['#6f976a', '#8caf6e', '#b9c678'][int(rng.integers(0, 3))]) if day else rgb(['#7f6a5e', '#a17e60', '#c49a65'][int(rng.integers(0, 3))])
-            cv[cy, cx] = col
-            if rng.random() < 0.35:
-                cv[cy, min(W - 1, cx + 1)] = col
-    # flower clusters
-    specs = [
-        (34, 204, 9, 30, pink), (72, 209, 8, 26, lilac), (116, 215, 7, 22, pink),
-        (160, 207, 8, 20, white), (216, 206, 7, 18, pink), (274, 202, 6, 15, white),
-        (338, 208, 7, 16, lilac), (392, 218, 8, 22, pink), (444, 204, 9, 26, pink),
-        (478, 213, 8, 24, white), (520, 224, 7, 18, pink), (56, 228, 7, 20, pink),
-        (136, 230, 7, 18, white), (236, 224, 6, 14, pink), (404, 230, 7, 16, pink),
-        (558, 213, 5, 14, lilac),
+    # ---------- 草地花丛与草丛 ----------
+    # 成片野花：左侧、中央、右侧，自然分布
+    patches = [
+        (42, 186, 42, 12, 44, 0), (108, 194, 40, 9, 36, 1), (164, 185, 30, 8, 22, 2),
+        (238, 190, 34, 7, 22, 0), (292, 184, 30, 7, 18, 2), (338, 190, 38, 9, 26, 1),
+        (400, 194, 40, 9, 34, 0), (462, 198, 46, 9, 44, 0), (530, 204, 34, 8, 28, 2),
+        (88, 200, 34, 7, 28, 0), (208, 197, 26, 6, 16, 1), (470, 183, 24, 8, 25, 0),
     ]
-    for cx, cy, size, dens, cols in specs:
-        draw_flower_cluster(cv, cx, cy, cols, rng, size=size // 4 + 1, density=dens)
-    # fine bright sparkle flowers
-    for _ in range(120):
-        cx = int(rng.integers(0, W)); cy = int(rng.integers(150, 236))
-        if mm[cy, cx] and not sm[cy, cx]:
-            cols = white if rng.random() < 0.55 else pink
-            cv[cy, cx] = rgb(cols[int(rng.integers(0, len(cols)))])
+    for cx, cy, rx, ry, count, fi in patches:
+        draw_patch(cv, cx, cy, rx, ry, flower_sets[fi], mm & (~sm), rng, count, size=2, stems=True)
+    # 散布的小花与草叶
+    for _ in range(240):
+        px = int(rng.integers(3, W - 3)); py = int(rng.integers(162, 206))
+        if mm[py, px] and not sm[py, px] and not bush_mask[py, px]:
+            if rng.random() < 0.55:
+                fset = flower_sets[int(rng.integers(0, len(flower_sets)))]
+                c = rgb(fset[int(rng.integers(0, len(fset)))])
+                cv[py, px] = c
+                if rng.random() < 0.3:
+                    cv[py, px + 1] = c
+            else:
+                col = rgb(["#7b9669", "#9faa71", "#587c62"][int(rng.integers(0, 3))]) if not night else rgb(["#4e7d83", "#3c6677", "#6c9b9d"][int(rng.integers(0, 3))])
+                cv[py, px] = col
+                if rng.random() < 0.4:
+                    cv[py, px + 1] = col
+    # 前景深色草坡上的零星花点
+    draw_patch(cv, 40, 218, 38, 10, flower_sets[0], fm, rng, 30, size=1)
+    draw_patch(cv, 170, 221, 45, 10, flower_sets[2], fm, rng, 26, size=1)
+    draw_patch(cv, 300, 225, 48, 9, flower_sets[1], fm, rng, 24, size=1)
+    draw_patch(cv, 440, 220, 42, 11, flower_sets[0], fm, rng, 32, size=1)
 
-    # ---------- global print grain ----------
-    grain_mask = (rng.random((H, W)) < 0.028) & (Y < 150)
+    # ---------- 印刷颗粒 ----------
+    grain_mask = (rng.random((H, W)) < 0.032) & (Y < 158)
     gy, gx = np.where(grain_mask)
     for yy, xx in zip(gy, gx):
-        cv[yy, xx] = np.clip(cv[yy, xx].astype(int) + int(rng.choice([-18, 18])), 0, 255)
+        cv[yy, xx] = np.clip(cv[yy, xx].astype(int) + int(rng.choice([-16, 16])), 0, 255)
+    low_grain = rng.random((H, W)) < 0.025
+    gy, gx = np.where(low_grain)
+    for yy, xx in zip(gy, gx):
+        if Y[yy, xx] >= 158:
+            cv[yy, xx] = np.clip(cv[yy, xx].astype(int) + int(rng.choice([-12, 12])), 0, 255)
 
-    return Image.fromarray(cv, 'RGB')
+    return Image.fromarray(cv, "RGB")
+
 
 OUT.mkdir(parents=True, exist_ok=True)
-for theme in ('day', 'dusk'):
+for theme in ("day", "night"):
     im = build(theme)
-    # 2x nearest for crisp 1:1 desktop display at 1132x480
+    # 2x 最近邻放大：与 1132×480 画布 1:1 对齐，保留像素颗粒
     big = im.resize((W * 2, H * 2), Image.Resampling.NEAREST)
     target = OUT / f"scene-{theme}.png"
     big.save(target, optimize=True)
-    print(theme, 'saved', target.stat().st_size)
+    print(theme, "saved", target.stat().st_size)
