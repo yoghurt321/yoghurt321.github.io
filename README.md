@@ -2,6 +2,7 @@
 
 个人计算机科学笔记站。原生 HTML / CSS / JavaScript，无框架、无追踪，Markdown 驱动。
 界面使用 Material 3 设计语言，默认跟随系统明暗；独立目录页按 `article/` 下的大类归档。
+首页顶部为像素风景背景（白昼 / 暮色随明暗主题切换），插画由 `tools/make_scene.py` 生成。
 
 ## 本地预览
 

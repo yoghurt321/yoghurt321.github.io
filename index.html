@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261205-22">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261219-3">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,7 +21,7 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261205-22"></script>
+  <script defer src="static/js/blog.js?v=20261219-3"></script>
 </head>
 
 <body>
@@ -82,9 +82,14 @@
     <!-- ================= HOME ================= -->
     <section class="view" id="view-home">
 
-      <section class="intro" id="top" aria-label="关于 Yoghurt321">
-        <div class="intro-inner">
-          <div class="intro-main" id="about">
+      <section class="intro intro-scene" id="top" aria-label="关于 Yoghurt321">
+        <div class="scene-card">
+          <div class="scene-art" aria-hidden="true">
+            <img class="scene-img scene-day" src="static/img/scene-day.png" width="1132" height="480" alt="">
+            <img class="scene-img scene-dusk" src="static/img/scene-dusk.png" width="1132" height="480" alt="">
+            <span class="scene-word">Yoghurt321</span>
+          </div>
+          <div class="intro-main scene-panel" id="about">
             <div class="intro-head">
               <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
               <div class="intro-id">
@@ -108,7 +113,6 @@
               <a class="btn btn-ghost" href="articles.json" target="_blank" rel="noopener">索引</a>
             </div>
           </div>
-
         </div>
       </section>
 
