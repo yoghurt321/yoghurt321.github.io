@@ -487,9 +487,14 @@ ul, ol { padding: 0; }
   right: 0;
   bottom: 0;
   z-index: 2;
-  height: clamp(96px, 26%, 180px);
+  height: clamp(190px, 52%, 300px);
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--md-surface) 92%);
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--md-surface) 35%, transparent) 12%,
+    color-mix(in srgb, var(--md-surface) 70%, transparent) 28%,
+    color-mix(in srgb, var(--md-surface) 92%, transparent) 55%,
+    var(--md-surface) 92%);
 }
 
 /* ---------- sections ---------- */
@@ -683,12 +688,12 @@ ul, ol { padding: 0; }
   grid-template-columns: minmax(0, 1fr) 220px;
   column-gap: 40px;
   align-items: start;
-  padding: 22px 26px 18px;
-  border-radius: 24px;
-  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 82%, transparent);
-  background: var(--md-surface);
-  box-shadow: 0 24px 55px -28px rgba(8, 16, 36, 0.42), 0 2px 6px rgba(8, 16, 36, 0.06);
+  pointer-events: none;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--md-surface) 92%, transparent),
+    0 0 12px color-mix(in srgb, var(--md-surface) 70%, transparent);
 }
+.home-columns a,
+.home-columns button { pointer-events: auto; }
 .home-columns .archive-list { max-width: none; margin: 0; min-width: 0; }
 .recent-side {
   position: sticky;
@@ -1321,7 +1326,7 @@ kbd {
   .nav-actions .icon-btn { width: 36px; min-width: 36px; height: 36px; padding: 0; }
   .nav-links { display: none; }
   .scene-word { top: 112px; width: clamp(220px, 55vw, 520px); }
-  .home-columns { display: flex; flex-direction: column; gap: 20px; padding: 20px 20px 14px; }
+  .home-columns { display: flex; flex-direction: column; gap: 20px; }
   .home-columns .archive-list { width: 100%; max-width: 900px; margin: 0 auto; }
   .recent-side {
     order: 2;
@@ -1340,7 +1345,7 @@ kbd {
   .aurora { height: 600px; }
   .scene-hero { height: 430px; }
   .scene-word { top: 110px; width: clamp(210px, 58vw, 260px); }
-  .home-columns { padding: 14px 14px 12px; border-radius: 20px; gap: 18px; }
+  .home-columns { gap: 18px; }
   .section { padding-left: 18px; padding-right: 18px; }
   .directory-view { padding: 88px 18px 30px; }
   .dir-toggle { padding: 10px 6px; gap: 8px; }
