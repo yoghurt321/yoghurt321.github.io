@@ -11,17 +11,31 @@
   const W = canvas.width;
   const H = canvas.height;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const buttons = Array.from(document.querySelectorAll('[data-scene-mode]'));
-  const STORE_KEY = 'scene-mode';
   const WAVE_MS = 900;
-  const MAX_PARTICLES = 26;
+  const MAX_BUTTERFLIES = 6;
   const HIGHLIGHT = {
     day: { soft: 'rgba(255, 241, 196, 0.17)', bright: 'rgba(255, 250, 230, 0.44)' },
     night: { soft: 'rgba(154, 227, 255, 0.15)', bright: 'rgba(210, 246, 255, 0.42)' },
   };
-  const PARTICLE_COLORS = {
-    day: ['#fff5d6', '#ffe1a6', '#ffc79b', '#fffbe9', '#ffd0a8'],
-    night: ['#e6fbff', '#b5ecff', '#92cfff', '#cfc8ff', '#f5feff'],
+  const WORD_COLORS = {
+    day: { fill: [255, 247, 229], shade: [236, 211, 186], shadow: [74, 46, 78] },
+    night: { fill: [233, 251, 255], shade: [174, 215, 230], shadow: [4, 18, 45] },
+  };
+  const BUTTERFLY_FRAMES = [
+    ['.WW.WW.', 'WWW.WWW', 'WWS.SWW', '.WL.LW.', '..W.W..'],
+    ['.WW.WW.', 'WWW.WWW', '.WS.SW.', '..W.W..'],
+    ['.WW.WW.', '.WW.WW.', '..W.W..'],
+    ['.WW.WW.', 'WWW.WWW', '.WS.SW.', '..W.W..'],
+  ];
+  const BUTTERFLY_PALETTES = {
+    day: [
+      { W: '#ffad59', L: '#ffd88e', S: '#fff4d4', B: '#5b3a3d' },
+      { W: '#ffe19c', L: '#fff0c4', S: '#ffffff', B: '#6a4a3d' },
+    ],
+    night: [
+      { W: '#b9ecff', L: '#e7fbff', S: '#ffffff', B: '#1b3657' },
+      { W: '#cab8ff', L: '#eee6ff', S: '#ffffff', B: '#24365f' },
+    ],
   };
   const BAYER4 = [
     [0, 8, 2, 10],
@@ -30,7 +44,7 @@
     [15, 7, 13, 5],
   ];
 
-  let mode = readStoredMode();
+  let mode = document.documentElement.dataset.theme === 'light' ? 'day' : 'night';
   let dayBase = null;
   let nightBase = null;
   let ready = false;
@@ -57,20 +71,16 @@
     lastIy: NaN,
     travel: 0,
   };
-  const particles = [];
+  const butterflies = [];
 
-  function readStoredMode() {
-    let stored = null;
-    try { stored = localStorage.getItem(STORE_KEY); } catch (e) { /* ignore */ }
-    if (stored === 'day' || stored === 'night') return stored;
-    return document.documentElement.dataset.theme === 'light' ? 'day' : 'night';
-  }
+  const wordHost = document.getElementById('sceneWord');
+  const wordCanvas = document.getElementById('sceneWordCanvas');
+  const wordCtx = wordCanvas ? wordCanvas.getContext('2d') : null;
+  let wordWidth = 0;
+  let wordRaf = 0;
 
   function applyModeUI(next) {
     card.dataset.mode = next;
-    buttons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.sceneMode === next ? 'true' : 'false');
-    });
   }
 
   function hash01(a, b, c) {
@@ -79,6 +89,113 @@
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
 
+  /* ---------------- 像素边缘抖动字标 ---------------- */
+  function scheduleWordmark() {
+    if (wordRaf) return;
+    wordRaf = requestAnimationFrame(() => {
+      wordRaf = 0;
+      renderWordmark(false);
+    });
+  }
+
+  function renderWordmark(force) {
+    if (!wordHost || !wordCanvas || !wordCtx) return;
+    const cssW = wordHost.clientWidth;
+    if (cssW < 40) return;
+    if (!force && Math.abs(cssW - wordWidth) < 0.5) return;
+    wordWidth = cssW;
+
+    const lw = Math.max(80, Math.round(cssW / (cssW >= 600 ? 3 : 2)));
+    const text = 'Yoghurt321';
+    const family = '"Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const probe = document.createElement('canvas').getContext('2d');
+    let fontSize = Math.round(lw * 0.23);
+    probe.font = `800 ${fontSize}px ${family}`;
+    const maxWidth = lw * 0.96;
+    const measured = probe.measureText(text).width;
+    if (measured > maxWidth) {
+      fontSize = Math.max(10, Math.floor(fontSize * maxWidth / measured));
+    }
+    const font = `800 ${fontSize}px ${family}`;
+    const lh = Math.max(18, Math.ceil(fontSize * 1.42));
+
+    const coreCanvas = document.createElement('canvas');
+    coreCanvas.width = lw;
+    coreCanvas.height = lh;
+    const coreCtx = coreCanvas.getContext('2d', { willReadFrequently: true });
+    const outerCanvas = document.createElement('canvas');
+    outerCanvas.width = lw;
+    outerCanvas.height = lh;
+    const outerCtx = outerCanvas.getContext('2d', { willReadFrequently: true });
+    const cx = lw / 2;
+    const cy = lh / 2;
+
+    coreCtx.font = font;
+    coreCtx.textAlign = 'center';
+    coreCtx.textBaseline = 'middle';
+    coreCtx.fillStyle = '#fff';
+    coreCtx.fillText(text, cx, cy);
+
+    outerCtx.font = font;
+    outerCtx.textAlign = 'center';
+    outerCtx.textBaseline = 'middle';
+    outerCtx.fillStyle = '#fff';
+    outerCtx.strokeStyle = '#fff';
+    outerCtx.lineJoin = 'round';
+    outerCtx.lineWidth = Math.max(1.2, fontSize * 0.045);
+    outerCtx.strokeText(text, cx, cy);
+    outerCtx.fillText(text, cx, cy);
+
+    const core = coreCtx.getImageData(0, 0, lw, lh).data;
+    const outer = outerCtx.getImageData(0, 0, lw, lh).data;
+    const out = wordCtx.createImageData(lw, lh);
+    const data = out.data;
+    const colors = WORD_COLORS[mode];
+    const fill = colors.fill;
+    const shade = colors.shade;
+    const shadow = colors.shadow;
+
+    for (let y = 0; y < lh; y += 1) {
+      for (let x = 0; x < lw; x += 1) {
+        const i = (y * lw + x) * 4;
+        const ca = core[i + 3] / 255;
+        const oa = outer[i + 3] / 255;
+        const bay = (BAYER4[y & 3][x & 3] + 0.5) / 16;
+        const coreOn = ca > bay;
+        const fringeOn = !coreOn && ca < 0.35 && oa > 0.18 && bay < 0.5;
+        if (coreOn) {
+          const bottomStart = lh * 0.56 + Math.sin(x * 0.42 + 1.2) * 0.7;
+          const dithered = y > bottomStart && ((BAYER4[(y + 1) & 3][(x + 2) & 3] + 0.5) / 16) < 0.26;
+          const c = dithered ? shade : fill;
+          data[i] = c[0];
+          data[i + 1] = c[1];
+          data[i + 2] = c[2];
+          data[i + 3] = 255;
+        } else if (fringeOn) {
+          data[i] = fill[0];
+          data[i + 1] = fill[1];
+          data[i + 2] = fill[2];
+          data[i + 3] = 228;
+        } else if (x > 0 && y > 0) {
+          const sa = core[((y - 1) * lw + (x - 1)) * 4 + 3] / 255;
+          const sb = (BAYER4[(y + 2) & 3][(x + 1) & 3] + 0.5) / 16;
+          if (sa > 0.25 && sb < 0.56) {
+            data[i] = shadow[0];
+            data[i + 1] = shadow[1];
+            data[i + 2] = shadow[2];
+            data[i + 3] = 168;
+          }
+        }
+      }
+    }
+
+    wordCanvas.width = lw;
+    wordCanvas.height = lh;
+    wordCtx.clearRect(0, 0, lw, lh);
+    wordCtx.putImageData(out, 0, 0);
+  }
+
+  /* ---------------- 场景底图与波前过渡 ---------------- */
   function loadImage(src) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -136,7 +253,6 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(w.from, 0, 0);
 
-    // 像素锯齿边缘的波前裁剪
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -174,6 +290,7 @@
     return raw;
   }
 
+  /* ---------------- 鼠标交互 ---------------- */
   function getSceneRect() {
     if (!rectDirty && rectCache) return rectCache;
     const r = canvas.getBoundingClientRect();
@@ -185,13 +302,13 @@
       height: r.height,
       scale,
       offsetX: (r.width - W * scale) * 0.5,
-      offsetY: (r.height - H * scale) * 0.52,
+      // object-position: center top —— 竖向不偏移
+      offsetY: 0,
     };
     rectDirty = false;
     return rectCache;
   }
 
-  // 画布以 object-fit: cover 铺满卡片，映射鼠标坐标时需要扣掉裁切偏移
   function toScenePoint(r, clientX, clientY) {
     return [
       (clientX - r.left - r.offsetX) / r.scale,
@@ -205,48 +322,82 @@
     raf = requestAnimationFrame(tick);
   }
 
-  function spawnParticle(ix, iy, mvx, mvy) {
+  function spawnButterfly(ix, iy, mvx, mvy) {
     const rand = Math.random;
     const ang = rand() * Math.PI * 2;
-    const rad = 8 + rand() * 28;
-    const speed = 0.024 + rand() * 0.06;
+    const rad = 24 + rand() * 42;
+    const ox = Math.cos(ang) * rad;
+    const oy = Math.sin(ang) * rad * 0.72 - 8;
     const moveAng = Math.atan2(mvy, mvx);
-    const dir = Math.cos(ang - moveAng) > 0 ? 1 : 0.35;
-    const bank = PARTICLE_COLORS[mode];
-    const sizes = [4, 4, 6, 6, 8];
-    particles.push({
-      x: ix + Math.cos(ang) * rad,
-      y: iy + Math.sin(ang) * rad,
-      vx: Math.cos(ang) * speed + Math.cos(moveAng) * 0.018 * dir,
-      vy: Math.sin(ang) * speed - (0.03 + rand() * 0.055),
-      g: (rand() - 0.5) * 0.00006,
+    butterflies.push({
+      x: ix + ox * 0.7,
+      y: iy + oy * 0.7,
+      ox,
+      oy,
+      phase: rand() * Math.PI * 2,
+      flutter: 0.006 + rand() * 0.006,
+      amp: 5 + rand() * 7,
+      vx: Math.cos(moveAng) * 0.024 + (rand() - 0.5) * 0.032,
+      vy: -0.008 - rand() * 0.024,
       age: 0,
-      life: 800 + rand() * 1000,
-      size: sizes[Math.floor(rand() * sizes.length)],
-      color: bank[Math.floor(rand() * bank.length)],
+      life: 2600 + rand() * 1400,
+      hue: rand() < 0.22 ? 1 : 0,
     });
   }
 
-  function updateParticles(dt) {
-    for (let i = particles.length - 1; i >= 0; i -= 1) {
-      const p = particles[i];
-      p.age += dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += p.g * dt;
-      if (p.age >= p.life || p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) {
-        particles.splice(i, 1);
+  function updateButterflies(dt, now) {
+    const follow = pointer.inside && pointer.strength > 0.12;
+    for (let i = butterflies.length - 1; i >= 0; i -= 1) {
+      const b = butterflies[i];
+      b.age += dt * (follow ? 1 : 2.2);
+      if (follow) {
+        const t = now * b.flutter + b.phase;
+        const tx = pointer.ix + b.ox + Math.cos(t * 1.3) * b.amp + Math.sin(t * 2.7) * b.amp * 0.35;
+        const ty = pointer.iy + b.oy + Math.sin(t * 1.7) * b.amp + Math.cos(t * 2.3) * b.amp * 0.35;
+        const k = 1 - Math.exp(-dt / 240);
+        const px = b.x;
+        const py = b.y;
+        b.x += (tx - b.x) * k;
+        b.y += (ty - b.y) * k;
+        b.vx = ((b.x - px) / Math.max(dt, 1)) * 0.7 + b.vx * 0.3;
+        b.vy = ((b.y - py) / Math.max(dt, 1)) * 0.7 + b.vy * 0.3;
+      } else {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt - dt * 0.004;
+        b.vx *= Math.exp(-dt / 1400);
+      }
+      if (b.age >= b.life || b.x < -30 || b.x > W + 30 || b.y < -30 || b.y > H + 30) {
+        butterflies.splice(i, 1);
       }
     }
   }
 
-  function drawParticles() {
+  function drawButterflies(now) {
+    if (!butterflies.length) return;
+    const cell = 2;
     ctx.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < particles.length; i += 1) {
-      const p = particles[i];
-      ctx.globalAlpha = Math.min(1, (1 - p.age / p.life) * 1.7);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, p.size, p.size);
+    for (let i = 0; i < butterflies.length; i += 1) {
+      const b = butterflies[i];
+      const alpha = Math.min(1, b.age / 180) * Math.min(1, Math.max(0, (b.life - b.age) / 420));
+      if (alpha <= 0.01) continue;
+      const frame = BUTTERFLY_FRAMES[Math.floor(now * 0.014 + b.phase * 2.1) % 4];
+      const pal = BUTTERFLY_PALETTES[mode][b.hue];
+      const cols = frame[0].length;
+      const rows = frame.length;
+      const left = Math.round((b.x - cols * cell / 2) / cell) * cell;
+      const top = Math.round((b.y - rows * cell / 2) / cell) * cell;
+      ctx.globalAlpha = alpha;
+      for (let r = 0; r < rows; r += 1) {
+        const row = frame[r];
+        for (let c = 0; c < cols; c += 1) {
+          const ch = row[c];
+          if (ch === '.') continue;
+          ctx.fillStyle = pal[ch] || pal.W;
+          ctx.fillRect(left + c * cell, top + r * cell, cell, cell);
+        }
+      }
+      ctx.fillStyle = pal.B;
+      ctx.fillRect(left + 3 * cell, top + cell, cell, rows * cell - 2 * cell);
     }
     ctx.globalAlpha = 1;
   }
@@ -364,12 +515,12 @@
         const dist = Math.hypot(dx, dy);
         if (dist < 160) pointer.travel += dist;
         let spawned = 0;
-        while (pointer.travel > 22 && spawned < 2 && particles.length < MAX_PARTICLES) {
-          pointer.travel -= 22;
+        while (pointer.travel > 52 && spawned < 1 && butterflies.length < MAX_BUTTERFLIES) {
+          pointer.travel -= 52;
           spawned += 1;
-          if (!reduceMotion) spawnParticle(pointer.ix, pointer.iy, dx, dy);
+          if (!reduceMotion) spawnButterfly(pointer.ix, pointer.iy, dx, dy);
         }
-        if (pointer.travel > 50) pointer.travel = 50;
+        if (pointer.travel > 120) pointer.travel = 120;
       }
       pointer.lastIx = pointer.ix;
       pointer.lastIy = pointer.iy;
@@ -391,23 +542,20 @@
       drawBase();
     }
 
-    if (particles.length) updateParticles(dt);
+    if (butterflies.length) updateButterflies(dt, now);
     if (pointer.strength > 0.004) drawPointer();
-    if (particles.length) drawParticles();
+    if (butterflies.length) drawButterflies(now);
 
     const pointerBusy = Math.abs(pointer.target - pointer.strength) > 0.003;
-    if (wave || particles.length || pointerBusy) {
+    if (wave || butterflies.length || pointerBusy) {
       raf = requestAnimationFrame(tick);
     } else {
       lastTime = 0;
     }
   }
 
-  function setMode(next, opts = {}) {
+  function setMode(next) {
     if (next !== 'day' && next !== 'night') return;
-    if (opts.persist !== false) {
-      try { localStorage.setItem(STORE_KEY, next); } catch (e) { /* ignore */ }
-    }
     if (wave && wave.toMode === next) {
       applyModeUI(next);
       return;
@@ -420,12 +568,13 @@
     const prev = mode;
     mode = next;
     applyModeUI(next);
+    renderWordmark(true);
     if (!ready) return;
 
     if (reduceMotion) {
       wave = null;
       drawBase();
-      if (pointer.strength > 0.004 || particles.length) wake();
+      if (pointer.strength > 0.004 || butterflies.length) wake();
       return;
     }
 
@@ -433,7 +582,6 @@
     const nextBase = next === 'day' ? dayBase : nightBase;
     let fromBase;
     if (wave) {
-      // 连续快速切换时，从当前波前的画面继续扫向新目标
       renderWave(wave, now);
       const sc = ensureScratch();
       scratchCtx.globalAlpha = 1;
@@ -452,14 +600,10 @@
     pointer.lastIx = NaN;
     pointer.lastIy = NaN;
     pointer.travel = 0;
-    if (raf || wave || particles.length || pointer.strength > 0.002) wake();
+    if (raf || wave || butterflies.length || pointer.strength > 0.002) wake();
   }
 
-  // ---------- events ----------
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => setMode(btn.dataset.sceneMode));
-  });
-
+  /* ---------------- 事件 ---------------- */
   document.addEventListener('themechange', (e) => {
     const theme = e.detail && e.detail.theme;
     setMode(theme === 'light' ? 'day' : 'night');
@@ -471,7 +615,7 @@
     pointer.cx = e.clientX;
     pointer.cy = e.clientY;
     pointer.seed = (pointer.seed + 1) % 100000;
-    if (raf || wave || particles.length || pointer.strength > 0.002) {
+    if (raf || wave || butterflies.length || pointer.strength > 0.002) {
       wake();
       return;
     }
@@ -488,6 +632,7 @@
   window.addEventListener('scroll', () => { rectDirty = true; }, { passive: true });
   window.addEventListener('resize', () => {
     rectDirty = true;
+    scheduleWordmark();
     if (ready) wake();
   }, { passive: true });
   window.addEventListener('hashchange', () => { rectDirty = true; });
@@ -522,8 +667,16 @@
     }, { threshold: 0.01 }).observe(canvas);
   }
 
-  // ---------- boot ----------
+  if (wordHost && 'ResizeObserver' in window) {
+    new ResizeObserver(scheduleWordmark).observe(wordHost);
+  }
+
+  /* ---------------- 启动 ---------------- */
   applyModeUI(mode);
+  scheduleWordmark();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => renderWordmark(true));
+  }
 
   Promise.all([
     loadImage(canvas.dataset.day),
@@ -535,7 +688,7 @@
     drawBase();
     canvas.classList.add('is-ready');
     rectDirty = true;
-    if (pointer.has || wave || particles.length) wake();
+    if (pointer.has || wave || butterflies.length) wake();
   }).catch((err) => {
     console.error('scene load failed', err);
   });

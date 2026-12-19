@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="static/assets/avatar.png">
   <link rel="preload" as="image" href="static/assets/avatar.png">
-  <link rel="stylesheet" href="static/css/blog.css?v=20261219-5">
+  <link rel="stylesheet" href="static/css/blog.css?v=20261219-6">
   <script>
     try {
       const saved = localStorage.getItem('theme-m3');
@@ -21,8 +21,8 @@
     } catch (e) { }
   </script>
   <script defer src="static/js/marked.min.js"></script>
-  <script defer src="static/js/blog.js?v=20261219-5"></script>
-  <script defer src="static/js/scene.js?v=20261219-5"></script>
+  <script defer src="static/js/blog.js?v=20261219-6"></script>
+  <script defer src="static/js/scene.js?v=20261219-6"></script>
 </head>
 
 <body>
@@ -83,15 +83,23 @@
     <!-- ================= HOME ================= -->
     <section class="view" id="view-home">
 
-      <section class="intro intro-scene" id="top" aria-label="关于 Yoghurt321">
+      <section class="scene-hero" id="top" aria-label="Yoghurt321 像素风景背景">
         <div class="scene-card" id="sceneCard" data-mode="day">
           <div class="scene-art" aria-hidden="true">
             <canvas class="scene-canvas" id="sceneCanvas" width="1132" height="480"
-              data-day="static/img/scene-day.png?v=20261219-5"
-              data-night="static/img/scene-night.png?v=20261219-5"></canvas>
-            <span class="scene-word">Yoghurt321</span>
+              data-day="static/img/scene-day.png?v=20261219-6"
+              data-night="static/img/scene-night.png?v=20261219-6"></canvas>
+            <span class="scene-word" id="sceneWord" aria-hidden="true">
+              <canvas id="sceneWordCanvas" aria-hidden="true"></canvas>
+            </span>
           </div>
-          <div class="intro-main scene-panel" id="about">
+          <div class="scene-fade" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="intro" id="about" aria-label="关于 Yoghurt321">
+        <div class="intro-inner">
+          <div class="intro-main">
             <div class="intro-head">
               <span class="avatar-wrap"><img src="static/assets/avatar.png" alt="Yoghurt321" width="56" height="56"></span>
               <div class="intro-id">
@@ -103,10 +111,6 @@
               <div><dt>字数</dt><dd><span data-count="chars">—</span><small>千字</small></dd></div>
               <div><dt>分类</dt><dd><span data-count="tags">—</span><small>个</small></dd></div>
             </dl>
-            <div class="scene-mode" role="group" aria-label="背景昼夜">
-              <button class="scene-mode-btn" type="button" data-scene-mode="day" aria-pressed="true">Day</button>
-              <button class="scene-mode-btn" type="button" data-scene-mode="night" aria-pressed="false">Night</button>
-            </div>
             <div class="intro-actions">
               <button class="btn btn-primary" type="button" data-goto="notes">
                 浏览笔记
